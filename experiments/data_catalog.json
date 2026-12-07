@@ -1,0 +1,675 @@
+{
+  "suites": {
+    "tabular": {
+      "cases": 13512,
+      "excluded_cases": 1,
+      "manifest_sha256": "761392adf9ee3c23bb1295a0ef8328902a5955868672d048518b80dc250f288f",
+      "datasets": [
+        {
+          "suite": "missbench",
+          "dataset": "EgyptianSkulls",
+          "truth": "truth/missbench/EgyptianSkulls.npy",
+          "sha256": "ffeb123e9d1ee41349c6d4890d0c363e7ae04da54a1d39b35a415f3a8c4b6ed8",
+          "shape": [
+            150,
+            5
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "FacultySalaries",
+          "truth": "truth/missbench/FacultySalaries.npy",
+          "sha256": "6510af8b60c9a7585a07a2213cee0783f5696fdc7ee5087f169ad430b85d4b43",
+          "shape": [
+            50,
+            5
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "Glass-Classification",
+          "truth": "truth/missbench/Glass-Classification.npy",
+          "sha256": "b3f9993c11aaddb6e39bad5bc95a7db9c9af76de36e82c78135930bca74bc6f4",
+          "shape": [
+            214,
+            10
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "ICU",
+          "truth": "truth/missbench/ICU.npy",
+          "sha256": "b3540c64e8ef6a267c1da736f30ab06bacb457739342b74be9ef8de2f6b16115",
+          "shape": [
+            200,
+            20
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "MercuryinBass",
+          "truth": "truth/missbench/MercuryinBass.npy",
+          "sha256": "7e10bc9b3b06292d7738743acd478e016ea374e6c2d4ad9d6cedd3166837cd60",
+          "shape": [
+            53,
+            10
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "Rainfall-in-Kerala-1901-2017",
+          "truth": "truth/missbench/Rainfall-in-Kerala-1901-2017.npy",
+          "sha256": "0b692c506a51f53019c313105d40fae426ace2a005a7917b112ac3e19fa214ad",
+          "shape": [
+            117,
+            18
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "SMSA",
+          "truth": "truth/missbench/SMSA.npy",
+          "sha256": "81097a831a6ef53cc872faadf68ff8f4dd554d2cdd087428765817a6f954037b",
+          "shape": [
+            59,
+            16
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "SolarPower",
+          "truth": "truth/missbench/SolarPower.npy",
+          "sha256": "89be62273c6632bab685fcb2b56cfc120ba495343ca972c02950fcfe62455b4a",
+          "shape": [
+            204,
+            5
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "Student-Scores",
+          "truth": "truth/missbench/Student-Scores.npy",
+          "sha256": "4075b917ec88b0d8455195f1bdcd63db9d5f7e361241c868edcb7719e31f8108",
+          "shape": [
+            56,
+            13
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "Swiss-banknote-conterfeit-detection",
+          "truth": "truth/missbench/Swiss-banknote-conterfeit-detection.npy",
+          "sha256": "d2834158e2085a0857cf0da408a31ab38b9858d4214225f7c07dc9978d4cd74b",
+          "shape": [
+            200,
+            7
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "WineDataset",
+          "truth": "truth/missbench/WineDataset.npy",
+          "sha256": "a5f09142b422e3d457c7d608ccdc148624ccf9bebb6598eca185d33229bd7ff2",
+          "shape": [
+            178,
+            14
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "alcohol-qcm-sensor",
+          "truth": "truth/missbench/alcohol-qcm-sensor.npy",
+          "sha256": "b5364575a89c023a04b0ed371fc64929973cde2aa0cf811269c6b0c78c7901b1",
+          "shape": [
+            125,
+            15
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "analcatdata_election2000",
+          "truth": "truth/missbench/analcatdata_election2000.npy",
+          "sha256": "8e3429743be1c2a8425b647fa6311fb9e855fb881160843a4555e2db54bab01d",
+          "shape": [
+            67,
+            15
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "analcatdata_gviolence",
+          "truth": "truth/missbench/analcatdata_gviolence.npy",
+          "sha256": "ed3d58653c3925ad1638cbf70178c599be79661fa9df662dd474e11393fa6730",
+          "shape": [
+            74,
+            9
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "analcatdata_olympic2000",
+          "truth": "truth/missbench/analcatdata_olympic2000.npy",
+          "sha256": "debcde5fff3b0f2a97a835b495a80de0dcb84eb70c9d957e9a8ab1c4f8cb4325",
+          "shape": [
+            66,
+            12
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "appendicitis_test",
+          "truth": "truth/missbench/appendicitis_test.npy",
+          "sha256": "9cf79699a1e05a8f0d9f60746b9af6f2075d1159a2c360a2b4203a436761ae0e",
+          "shape": [
+            106,
+            8
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "autoPrice",
+          "truth": "truth/missbench/autoPrice.npy",
+          "sha256": "c11f564292e9de144ebc27482718a8938dac3d0bd5cb5ebb62461c696e14f532",
+          "shape": [
+            159,
+            16
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "baskball",
+          "truth": "truth/missbench/baskball.npy",
+          "sha256": "48ac8f5328c88d13f716aaf47f3bf5e1173671e24ff1df56ea392724dbb10a5e",
+          "shape": [
+            96,
+            5
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "benzo32",
+          "truth": "truth/missbench/benzo32.npy",
+          "sha256": "eab07a64e5d7e4cd44c62d7e867135a5ebd834d6df41e2f438200cafc75a5c50",
+          "shape": [
+            195,
+            33
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "breast-cancer-coimbra",
+          "truth": "truth/missbench/breast-cancer-coimbra.npy",
+          "sha256": "0f47f87db17691116425e70ec10f5980243ed0e52bb3aa5c5ba784461a611b79",
+          "shape": [
+            116,
+            10
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "chatfield_4",
+          "truth": "truth/missbench/chatfield_4.npy",
+          "sha256": "dbeb61f0c5cd745eb7137352f14cb831c8f15f1638df72530f5664b3125388eb",
+          "shape": [
+            235,
+            13
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "chscase_vine1",
+          "truth": "truth/missbench/chscase_vine1.npy",
+          "sha256": "e90e223d40803d5a66a667ab73658e1e546db14e5d07759a3cebd6e89e2cbc74",
+          "shape": [
+            52,
+            10
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "dataset_analcatdata_creditscore",
+          "truth": "truth/missbench/dataset_analcatdata_creditscore.npy",
+          "sha256": "5fc27bfd1b2649c56c64d846654d536c9669c2710174f26b751441a618f3c322",
+          "shape": [
+            100,
+            7
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "divorce_prediction",
+          "truth": "truth/missbench/divorce_prediction.npy",
+          "sha256": "1037c0e989c8a91455bd503bef63d54b47c7982d5016e2b01da647c61a098d0a",
+          "shape": [
+            170,
+            55
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "edm",
+          "truth": "truth/missbench/edm.npy",
+          "sha256": "fc0d911110431e5d3c75b6d4fca266882824ac4fe984a4f0de0aed4a85d7463b",
+          "shape": [
+            154,
+            18
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "humans_numeric",
+          "truth": "truth/missbench/humans_numeric.npy",
+          "sha256": "ecafe845c5e281c7562ede744baf0489623617cbd05c0a53fb0479be842320d2",
+          "shape": [
+            75,
+            15
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "machine_cpu",
+          "truth": "truth/missbench/machine_cpu.npy",
+          "sha256": "502f910d0a9350d208be03d00b67ad55681b421d08457c672b366d7175ec3604",
+          "shape": [
+            209,
+            7
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "metafeatures",
+          "truth": "truth/missbench/metafeatures.npy",
+          "sha256": "d8487af4231a2d57095ff199287a1603cb0a5088261fdbff812dbb524cb78fb9",
+          "shape": [
+            75,
+            32
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "pollution",
+          "truth": "truth/missbench/pollution.npy",
+          "sha256": "33518f1cbc6c1e651be165ca5cf465a5e2c509bd6e8cc6aefe05b0e0b1874f21",
+          "shape": [
+            60,
+            16
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "pwLinear",
+          "truth": "truth/missbench/pwLinear.npy",
+          "sha256": "caebfdcb51c15cdfa4306e99edbf5f475c6fe555b8d184b6f4073178f0f11f27",
+          "shape": [
+            200,
+            11
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "pyrim",
+          "truth": "truth/missbench/pyrim.npy",
+          "sha256": "3d16d3e19d62d6c95b90007326df05799c4ad2c1a6ffd0aee930f95ecb2694d5",
+          "shape": [
+            74,
+            28
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "rabe_131",
+          "truth": "truth/missbench/rabe_131.npy",
+          "sha256": "fb1c7f46691cb97711ce187a9c81c506e316f066efcf559ce3708dfe35b4a0d5",
+          "shape": [
+            50,
+            6
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "rabe_148",
+          "truth": "truth/missbench/rabe_148.npy",
+          "sha256": "669087fb8a667f6a4c3e219312907d86ee9c30dc84c89ca5f1550d50d3458586",
+          "shape": [
+            66,
+            6
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "rabe_265",
+          "truth": "truth/missbench/rabe_265.npy",
+          "sha256": "6e72c4611d71750a2c57a3c188424747d3b8d6898d98edeb8a8d80f95c685c90",
+          "shape": [
+            51,
+            7
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "sleuth_case1201",
+          "truth": "truth/missbench/sleuth_case1201.npy",
+          "sha256": "8bf722f66fdc6eccda878f032a9acec97a4908c4b2c922fad144ad6436567ad4",
+          "shape": [
+            50,
+            7
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "sleuth_ex1605",
+          "truth": "truth/missbench/sleuth_ex1605.npy",
+          "sha256": "51b66a55a62403afd797290823bea5cf632a4d3093e305f17e31453bcf000774",
+          "shape": [
+            62,
+            6
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "slump",
+          "truth": "truth/missbench/slump.npy",
+          "sha256": "5d40039e71f4c823cc36afc61e3792e1111e31c35b3f3623cba8c6f82162d568",
+          "shape": [
+            103,
+            10
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "treepipit",
+          "truth": "truth/missbench/treepipit.npy",
+          "sha256": "4b19160693c0828906441a8e69851d772bfbb16be6d48927d8951b5d347d8689",
+          "shape": [
+            86,
+            10
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "visualizing_hamster",
+          "truth": "truth/missbench/visualizing_hamster.npy",
+          "sha256": "1c22eb76ad90f41ec765469aa9bd3a8a646a05c39508d1d2383d046274bbd2f0",
+          "shape": [
+            73,
+            6
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "wisconsin",
+          "truth": "truth/missbench/wisconsin.npy",
+          "sha256": "7f2719400c90d51be9cdd1fdfcff889e8524fe86aacb15e7b695abf5d80b1439",
+          "shape": [
+            194,
+            33
+          ]
+        },
+        {
+          "suite": "missbench",
+          "dataset": "witmer_census_1980",
+          "truth": "truth/missbench/witmer_census_1980.npy",
+          "sha256": "57da3a3bcc4abb1874063cd6e498366351c36f6a36aa8b09fed68a29c37aff86",
+          "shape": [
+            50,
+            5
+          ]
+        },
+        {
+          "suite": "uci",
+          "dataset": "airfoil_self_noise",
+          "truth": "truth/uci/airfoil_self_noise.npy",
+          "sha256": "7c93664496144b391aa7a4fbf777a9a45a20897368e58a09f67782a37a5c4126",
+          "shape": [
+            1503,
+            5
+          ]
+        },
+        {
+          "suite": "uci",
+          "dataset": "california_housing",
+          "truth": "truth/uci/california_housing.npy",
+          "sha256": "5c8df16ffd74e429b61c38a8ce4da3ccdd7e64a5806ee52075dfe515f5d49cea",
+          "shape": [
+            20640,
+            9
+          ]
+        },
+        {
+          "suite": "uci",
+          "dataset": "concrete_compression",
+          "truth": "truth/uci/concrete_compression.npy",
+          "sha256": "a5d56725bd5ddd9e54985235b3f3935cadbfd110291c33320ede9574bd7c705d",
+          "shape": [
+            1030,
+            8
+          ]
+        },
+        {
+          "suite": "uci",
+          "dataset": "diabetes",
+          "truth": "truth/uci/diabetes.npy",
+          "sha256": "12f21c67383f065b71b5f3f3a2b62d7b494d5ab868b6d08e5f0a333bf274d78a",
+          "shape": [
+            442,
+            11
+          ]
+        },
+        {
+          "suite": "uci",
+          "dataset": "ionosphere",
+          "truth": "truth/uci/ionosphere.npy",
+          "sha256": "1fc3b5cd0a573589ed1572b6326f90424916e774542625439b2567042458c137",
+          "shape": [
+            351,
+            34
+          ]
+        },
+        {
+          "suite": "uci",
+          "dataset": "iris",
+          "truth": "truth/uci/iris.npy",
+          "sha256": "28f4fd115f0a410141d530846f8927c66bfce65bfb5229527f2f68375cecbb5a",
+          "shape": [
+            150,
+            5
+          ]
+        },
+        {
+          "suite": "uci",
+          "dataset": "letter_recognition",
+          "truth": "truth/uci/letter_recognition.npy",
+          "sha256": "da89996ec129038c78c4c56d98ba337420307b11302664ac9e9e17eede08c8dd",
+          "shape": [
+            20000,
+            16
+          ]
+        },
+        {
+          "suite": "uci",
+          "dataset": "libras_movement",
+          "truth": "truth/uci/libras_movement.npy",
+          "sha256": "3f3453159fc12a5e6cfe765bbf34f3798c1ad947a7218a11d1ff1017a230279a",
+          "shape": [
+            360,
+            90
+          ]
+        },
+        {
+          "suite": "uci",
+          "dataset": "spam_base",
+          "truth": "truth/uci/spam_base.npy",
+          "sha256": "0b1707cf8f71743fb335a9c8e38bf8c11876d3648d2a9e47c76da75cdba9203a",
+          "shape": [
+            4601,
+            57
+          ]
+        },
+        {
+          "suite": "uci",
+          "dataset": "statlog_landsat_satellite",
+          "truth": "truth/uci/statlog_landsat_satellite.npy",
+          "sha256": "617384d12610656e11eebe35fcaa26e9787e2ee5902aea556cb2fe8410b9d895",
+          "shape": [
+            6435,
+            36
+          ]
+        },
+        {
+          "suite": "uci",
+          "dataset": "wine_quality_red",
+          "truth": "truth/uci/wine_quality_red.npy",
+          "sha256": "ce2e5bed2eb18fd33f597a24513596a1b644e8dfa67a3619f202fccd3bc3b8e4",
+          "shape": [
+            1599,
+            11
+          ]
+        },
+        {
+          "suite": "uci",
+          "dataset": "wine_quality_white",
+          "truth": "truth/uci/wine_quality_white.npy",
+          "sha256": "7280930f6fd3a802022f4fd817dc346776961c1603c78793dc7a12d14fccbc73",
+          "shape": [
+            4898,
+            11
+          ]
+        }
+      ]
+    },
+    "recsys": {
+      "cases": 2,
+      "excluded_cases": 0,
+      "manifest_sha256": "2037ba0c5da32ff1785de7daf3ddd4744c6dad7850ef016df8e505d0450024a9",
+      "splits": {
+        "100K": {
+          "train_users": {
+            "shape": [
+              80000
+            ],
+            "dtype": "int64",
+            "sha256": "7335cebbc70ce91c113ba65a7647a3877dce316d610c92eb4083f0d071201035"
+          },
+          "train_items": {
+            "shape": [
+              80000
+            ],
+            "dtype": "int64",
+            "sha256": "3a84b1f079149b66cfa726f8412ec681b54fb8d932db090a607a96ced64b804a"
+          },
+          "train_ratings": {
+            "shape": [
+              80000
+            ],
+            "dtype": "float64",
+            "sha256": "430ffd6c8dd0c915ed3eb343560dcf15b92cf2dcdf98dd8b8c58cfacbac4b909"
+          },
+          "test_users": {
+            "shape": [
+              19971
+            ],
+            "dtype": "int64",
+            "sha256": "662241e1fd9471e851ccbb74e4674633155c3631b5967ca73d6db95cfb531616"
+          },
+          "test_items": {
+            "shape": [
+              19971
+            ],
+            "dtype": "int64",
+            "sha256": "64f570208a3cb435aacd51068958b67ffb74108ae63dc88566233034595e7bea"
+          },
+          "test_ratings": {
+            "shape": [
+              19971
+            ],
+            "dtype": "float64",
+            "sha256": "ac382d8533198cfae88de59bb43ebd4805b4f220c25f84b4e18e12eec0c0cc45"
+          },
+          "shape": {
+            "shape": [
+              2
+            ],
+            "dtype": "int64",
+            "sha256": "6ce989cf50c58b3906fbda4e067bec92e077cb8072efc19c1537445a8cde6c27"
+          }
+        },
+        "netflix": {
+          "train_users": {
+            "shape": [
+              486242
+            ],
+            "dtype": "int64",
+            "sha256": "b8065b0ed9b15481581ea5c4a98d31613957070d175534646d9bb9b8bbec489f"
+          },
+          "train_items": {
+            "shape": [
+              486242
+            ],
+            "dtype": "int64",
+            "sha256": "9aca6b13f41795d144e34bc9693b029ef9e95221f27c1fdc3faa7be1d98127d7"
+          },
+          "train_ratings": {
+            "shape": [
+              486242
+            ],
+            "dtype": "float64",
+            "sha256": "5a33fac196b3089475ed7ad95a0bbdbece75e45fff9cafd49ccde3aef835f94d"
+          },
+          "test_users": {
+            "shape": [
+              121470
+            ],
+            "dtype": "int64",
+            "sha256": "57440c7c2f188e153233edd7bcd2323dc2d77428947d40e95411d95d2dced6a8"
+          },
+          "test_items": {
+            "shape": [
+              121470
+            ],
+            "dtype": "int64",
+            "sha256": "4d3e4872d36f1bcb329366f6e1be1888aa1ee4713fdef7d3c6541b70721cdebf"
+          },
+          "test_ratings": {
+            "shape": [
+              121470
+            ],
+            "dtype": "float64",
+            "sha256": "6270f020ca46279d0c6bb52143601ff37f8d01bf756c44c0752a10cfc0d6d90f"
+          },
+          "shape": {
+            "shape": [
+              2
+            ],
+            "dtype": "int64",
+            "sha256": "293a4e399c5e97054fcaa6f8cd2815c6f96f5c18605aced8d5210c3be53bd2ab"
+          }
+        }
+      }
+    },
+    "causal": {
+      "cases": 3000,
+      "excluded_cases": 0,
+      "manifest_sha256": "6aa1c97d0f1256919afb9391a31d3827587c34ca75483b4415a4257b4cbd679c"
+    },
+    "llm": {
+      "cases": 1800,
+      "excluded_cases": 0,
+      "manifest_sha256": "de4489d48fc9a204468494b5de9c2c435afe4b32425c84ae0ccb7d0903495d3c",
+      "repository": "https://github.com/smolix/benchmark-selection",
+      "revision": "f339e73fead83337dba21ab78518df3e1fd40a05",
+      "matrices": {
+        "mteb": "d8bcf3e242064210f2fb048cd2433f97051d5c4a27c8ed5774064514af326910",
+        "mmlu": "eb26007a1f23bb285b1fa0740350c5537837d88cdea0cd99943b5895e2593bec",
+        "merged": "68ced5b62799c5cd5cac9058f93614ec77ca9f7399b4d401a8b3a0d1e27deb91",
+        "benchpress": "f72d3a44b912e0314884189c596231480ecaf86c1d09d7e3a4001335edaa2f42"
+      }
+    }
+  },
+  "portable_archive": {
+    "filename": "matrixformer-paper-inputs.tar.gz",
+    "bytes": 63853511,
+    "sha256": "fcff23bdeb3f49e76c64376d734940b0495709d7b27e36af2cef95ac480a87d8",
+    "url": null,
+    "status": "Exported locally; public distribution requires a separately published data artifact and review of dataset terms."
+  }
+}

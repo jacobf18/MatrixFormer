@@ -1,0 +1,15 @@
+{
+  "repo_id": "Tabimpute/MatrixFormer",
+  "revision": "c087f334e9edaff2e29de9e86f01131d0fccd63e",
+  "source_repository": "https://github.com/jacobf18/tabular",
+  "architecture_source_revision": "2cf54ac47dbcc1154b35e875b527ed0c42a9f416",
+  "borders_sha256": "5599c231bc5eebc583b946acb22d44803ac5e3171efcc2dba10b704deef6ee96",
+  "additional_training_matrices": 250000,
+  "continuation_optimizer_updates": 62500,
+  "model": {
+    "checkpoint": "best_validation_checkpoint.pth",
+    "checkpoint_sha256": "933850d7941afe58e5bdf838424ec7160cef9764fbcb26c6462c61c5648a3859",
+    "config": "config.json",
+    "config_sha256": "4d9f0e56d57fda7a4d7077ef2ece91c80ae206542ecc585fe919b93892c0a48b"
+  }
+}

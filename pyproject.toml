@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "matrixformer"
+version = "0.3.0"
+description = "MatrixFormer inference and synthetic training for numerical matrix completion"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "torch>=2.4,<3",
+    "huggingface-hub>=0.27,<3",
+]
+
+[project.optional-dependencies]
+training = ["scipy>=1.10"]
+experiments = [
+    "numpy>=2,<3",
+    "scipy>=1.15,<2",
+    "pandas>=2.2,<3",
+    "scikit-learn>=1.6,<1.7",
+    "matplotlib>=3.9,<4",
+    "seaborn>=0.13,<0.14",
+    "threadpoolctl>=3.5",
+]
+
+[project.urls]
+Repository = "https://github.com/jacobf18/MatrixFormer"
+Checkpoints = "https://huggingface.co/Tabimpute/MatrixFormer"
+Paper = "https://arxiv.org/abs/2610.06751"
+
+[project.scripts]
+matrixformer = "matrixformer.__main__:main"
+matrixformer-train = "matrixformer.training.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+matrixformer = ["assets/*.pt", "assets/*.json"]
+"matrixformer.training" = ["components.json"]

@@ -1,0 +1,235 @@
+{
+  "description": "Original algorithm sources and adapted standalone implementations. Source and port hashes intentionally differ: imports/CLI/I/O were made portable; prediction-returning probes and pinned pretrained artifacts were added. Scoring and registered selections are retained.",
+  "sources": [
+    {
+      "destination": "empirical/tabular/metrics.py",
+      "source": "mcpfn/scripts/evaluate_dwip_missbench_uci.py",
+      "source_sha256": "8c6a8ee3def6fc5578631aa48528b0105f8fe14cc8d174fbec8e662bcaceac4a",
+      "extracted_definitions": [
+        "score_predictions"
+      ],
+      "port_sha256": "a1441f95e0538148841d3a5ddfe8aba5fe949b0803d58b28d4678cac92326626"
+    },
+    {
+      "destination": "empirical/tabular/masks.py",
+      "source": "mcpfn/scripts/repeated_imputation_masks.py",
+      "source_sha256": "1ff8c83114c26e4839bcc0988f79b5dc6027435fbc81af0a3ff15c6b97b1148e",
+      "extracted_definitions": null,
+      "port_sha256": "5f87d342b8ee43eba96027889dc6030ec1d525292bc368cac83b1ba80e4f2ac9"
+    },
+    {
+      "destination": "empirical/tabular/neural_masks.py",
+      "source": "mcpfn/src/tabimpute/prior/mar_missing.py",
+      "source_sha256": "93af7dc7d9f5b7295bafe63f05756c219918832589c923a5defd1e85a470c2c0",
+      "extracted_definitions": [
+        "MAR_missingness"
+      ],
+      "port_sha256": "16994e8037c5179588545da392392b0d60ce7af68c99bc99a103d228340b12f4"
+    },
+    {
+      "destination": "empirical/tabular/notmiwae.py",
+      "source": "mcpfn/benchmark/notmiwae_wrapper.py",
+      "source_sha256": "12a6fb7222f57b0616912ca90d482162f94d73c5a5797b1a2d931a3592390476",
+      "extracted_definitions": [
+        "SelfMNARMissingProcess",
+        "NotMIWAEImputer"
+      ],
+      "port_sha256": "c63c8d96913f8d66a888c974a5fa6a747395025ede6cdc8df1ba67a31a76d051"
+    },
+    {
+      "destination": "empirical/tabular/baseline_helpers.py",
+      "source": "mcpfn/scripts/repeated_imputation_methods.py",
+      "source_sha256": "9439c32ed004136510fe39afdab488c7e928b232ac5f96e878305453d3aee70b",
+      "extracted_definitions": [
+        "observed_standardize",
+        "mice_forest",
+        "bound_miwae_inference"
+      ],
+      "port_sha256": "0b696d1f1518a5324cf6d3c3643b8d14668ddda49e44654eb6831b7666cba222"
+    },
+    {
+      "destination": "empirical/recsys/svdpp.py",
+      "source": "mcpfn/scripts/cornac_svdpp.py",
+      "source_sha256": "e95ebb75d1f2e315d84adb06b9a1c984c401f0a227a40fc2bea6513dd1049d18",
+      "extracted_definitions": null,
+      "port_sha256": "7da85c7b33d42fee994515816c6c994aa1924502916af7e6237a1bec7e387eb6"
+    },
+    {
+      "destination": "empirical/recsys/reference.py",
+      "source": "mcpfn/scripts/rerun_small_recsys_baselines.py",
+      "source_sha256": "62c1b29b93c5a1c9704a2ec6d7452d5b53b96dbe98aea07f5e1dbf7da4dc8833",
+      "extracted_definitions": [
+        "frozen_datasets",
+        "user_bootstrap_interval"
+      ],
+      "port_sha256": "c4407f8561fa6b2d36b259c5b4c91afe195a959644cb497b3ce866b5750f16ac"
+    },
+    {
+      "destination": "empirical/causal/estimators.py",
+      "source": "mcpfn/benchmark/prop99/run_sdid_baselines_prop99.py",
+      "source_sha256": "00a173a7769573f749b331243dd02d4c06fbdbf5ed30461b3c5a3f96d77f2690",
+      "extracted_definitions": [
+        "infer_treated_geometry",
+        "long_format",
+        "run_estimator",
+        "reconstruct_counterfactual"
+      ],
+      "port_sha256": "354381b54e727efa50d66be74ea367bcfc717747bfa8092f11aa540d5646a8c5"
+    },
+    {
+      "destination": "empirical/causal/metrics.py",
+      "source": "mcpfn/benchmark/CPS/eval_cps_causal.py",
+      "source_sha256": "74c06e2b51b445c0d00b99ee9f670e6d0f21e1371f0c6e3aaeef7b18d09b7baa",
+      "extracted_definitions": [
+        "compute_metrics"
+      ],
+      "port_sha256": "f494275a5b3a9ffc16decde7e0408438faded672a1879a56d650821d9fa53c92"
+    },
+    {
+      "destination": "empirical/llm/metrics.py",
+      "source": "mcpfn/scripts/evaluate_matched_llm.py",
+      "source_sha256": "c8f1932cba1f52d06c7b5ba161272fdf181751f74356bf50f282b994346aad80",
+      "extracted_definitions": [
+        "visible_input",
+        "target_mask",
+        "score_standardized"
+      ],
+      "port_sha256": "0744b5a4c0ccc977ba294f347d12407cdab6509d984511464e6e2f8e8bf024d2"
+    },
+    {
+      "destination": "empirical/llm/cv_split.py",
+      "source": "benchmark-selection/code/cv_split.py",
+      "source_sha256": "0595d2e78bc95ff8add5243afcf32efa92298220d71166883a35586bbfe51948",
+      "extracted_definitions": null,
+      "port_sha256": "2ee982d9f9bef28c42c0cf017704d0f56a37408f69ca86d803f2fd2b0348bbeb"
+    },
+    {
+      "destination": "empirical/llm/greedy_select.py",
+      "source": "benchmark-selection/code/greedy_select.py",
+      "source_sha256": "fce88801df2895b1b907ff658838552dcf6a30baee99c01eaf9760cf7fdefaea",
+      "extracted_definitions": null,
+      "port_sha256": "e6af53e70e580040cc49adad2cbcbc616b258f29f7f2d934ec18384ca32a12b2"
+    },
+    {
+      "destination": "empirical/llm/em_cov.py",
+      "source": "benchmark-selection/code/em_cov.py",
+      "source_sha256": "5ef013bf7c40cdf4ee7f9840d12870b9f1d5b17c25f32dbf18506cfe2cdee1d9",
+      "extracted_definitions": null,
+      "port_sha256": "4dc89366156ba68696a23164a1cc1603816e9760fb0473618696d17a54dd20f8"
+    },
+    {
+      "destination": "empirical/llm/covariance.py",
+      "source": "benchmark-selection/code/eval_entropy_vs_mi.py",
+      "source_sha256": "0edc8150606802a33c37620aafe2d64df44723d37506ed5ed1e75b04f174a10e",
+      "extracted_definitions": [
+        "estimate_corr_pairwise",
+        "estimate_corr_em",
+        "estimate_corr"
+      ],
+      "port_sha256": "c3843af63132c1ca7ba071bfd5f3b7beec05ceef19bd8f0245e17be91bc7ba49"
+    },
+    {
+      "destination": "synthetic/latent_factors/probe.py",
+      "source": "latent_factor_scratchpad/cls_scale_experiment.py",
+      "source_sha256": "054409f98c7dbbd1976964340e89177f24cec69946d485f8080f40fb68fcb6d9",
+      "extracted_definitions": [
+        "readout_r2"
+      ],
+      "port_sha256": "392382eeac1770773e6cf7d90a52f4610984d2ef5896e12f0361fe445003e94c"
+    },
+    {
+      "destination": "synthetic/group_structure/clustering.py",
+      "source": "mcpfn/scripts/synthetic_cluster_representations.py",
+      "source_sha256": "70e9abb0b17e075ce025ced3dd497b75f7e6d7796c514ee64da4ffdea6fdd20c",
+      "extracted_definitions": [
+        "fit_clusters",
+        "cluster_metrics"
+      ],
+      "port_sha256": "c30ef3a29551f009e8351ac47f4b16861b9094689c4dbff6b00e558a79090c58"
+    },
+    {
+      "destination": "empirical/causal/cate.py",
+      "source": "causal_panel_archive/run_causal_panels.py",
+      "source_sha256": "cbd766376b97f082403af52c777e19d6b7e9f948e01f647bd1a2eb5387fcb595",
+      "extracted_definitions": null,
+      "port_sha256": "8183bddc940ff07626d7f9415c07314f5d9dc0d5f85dbfd567b5c53ac20594dc"
+    },
+    {
+      "destination": "empirical/causal/cate_prediction.py",
+      "source": "causal_panel_archive/run_causal_panels.py",
+      "source_sha256": "cbd766376b97f082403af52c777e19d6b7e9f948e01f647bd1a2eb5387fcb595",
+      "extracted_definitions": null,
+      "port_sha256": "83918335fe7c27fce7531d34a6a06372755f906c715ed48a4be0534a93db37fa"
+    },
+    {
+      "destination": "empirical/llm/logit.py",
+      "source": "MatrixFormerPaper/scripts/export_llm_rmse.py",
+      "source_sha256": "cace69b7310ffc337f26933543153ff63f372178d3012239e752a838970f5e0f",
+      "extracted_definitions": null,
+      "port_sha256": "3845571e077e4d5a9e560d0abe0899d7467e01d374a4889dfe8946956f1f98e9"
+    },
+    {
+      "destination": "empirical/llm/task_orders.json",
+      "source": "matched_llm/frozen_index.json",
+      "source_sha256": "14b8ad915178fb9fbb388c8ba10b542730ae5fbff619269b021d58bbc4a45bcf",
+      "extracted_definitions": null,
+      "port_sha256": "bd5a808829ae35030798bbb8a613cd22911398642fe2af176e1116d7f74f6d74"
+    },
+    {
+      "destination": "empirical/causal/reference_scale.json",
+      "source": "MatrixFormerPaper/results/single_model/causal/reference_per_draw_metrics.csv",
+      "source_sha256": "ffefe26c8717134f187cc8c2574ce0d32bce054b517ca546b6afe9edf6b43b93",
+      "extracted_definitions": null,
+      "port_sha256": "7d91fb51ef114e91ad15134e91ff6929608fa464b430c76d2715327447399891"
+    },
+    {
+      "destination": "synthetic/group_structure/run.py",
+      "source": "mcpfn/scripts/run_row_group_embedding_example.py",
+      "source_sha256": "8703d0e1c8eac624ff54f3b2bced0c9d46b8afcd74d434674bfb73caf04bf44e",
+      "extracted_definitions": null,
+      "port_sha256": "fe664479d139972b24593bdc380387729f6b8080eba768099e149a84213dbafc"
+    },
+    {
+      "destination": "empirical/tabular/run.py",
+      "source": "mcpfn/scripts/repeated_imputation_methods.py",
+      "source_sha256": "9439c32ed004136510fe39afdab488c7e928b232ac5f96e878305453d3aee70b",
+      "extracted_definitions": null,
+      "port_sha256": "a10531a752ec5b018df5c48fd4902b9d3e96df78e369405e6f631d4a74becb7b"
+    },
+    {
+      "destination": "empirical/llm/run.py",
+      "source": "mcpfn/scripts/evaluate_final_matrixformer_llm.py",
+      "source_sha256": "fe39d89d6208a516f96028c8bbc4e8eb3d6ce0ff755d453b17bdcda3200f214a",
+      "extracted_definitions": null,
+      "port_sha256": "1cf76521db2895c337805dd8fcc747e34e5166ab18ad5d77339922d90e74c584"
+    },
+    {
+      "destination": "empirical/causal/wrappers/wrap_foundation.py",
+      "source": "cfms/causal_bench/wrap_foundation.py",
+      "source_sha256": "ca7640537b30513d87806037672fe9e0718615643de9239c07e780f283433373",
+      "extracted_definitions": null,
+      "port_sha256": "8c1b53735da6bb6d98b9d4330aa455c2b2e3ea3c4c1086235e481dc97a6006b3"
+    },
+    {
+      "destination": "empirical/causal/wrappers/wrap_metalearners.py",
+      "source": "cfms/causal_bench/wrap_metalearners.py",
+      "source_sha256": "14968b87482e34542c78b437fde103cf5ee589923475b6bce6741f37ad79402e",
+      "extracted_definitions": null,
+      "port_sha256": "763afa9be4ea49d714b1dd30c0cd56582f3adcc69ffaa12c0f2ac23474c9cffe"
+    },
+    {
+      "destination": "empirical/causal/wrappers/wrap_causalpfn.py",
+      "source": "cfms/causal_bench/wrap_causalpfn.py",
+      "source_sha256": "6d073e95f4293c4911e9334484b8e717beab49700f8de3edba38ba9abb52ee11",
+      "extracted_definitions": null,
+      "port_sha256": "1e15404feab5e0ec6fd0841aa386b1d34b60dab895f027c50e95384fbf45301d"
+    },
+    {
+      "destination": "empirical/recsys/run.py",
+      "source": "mcpfn/scripts/evaluate_single_matrixformer_recsys.py",
+      "source_sha256": "530c2300c31d558449c77ad9e8b50dcd57695a4e7caf4fe665e1a396511ebc76",
+      "extracted_definitions": null,
+      "port_sha256": "4f3a5db9894dafe3ea38c0ceb6c7033418159164bb2b2c6cb697797137e8045e"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+econml==0.17.0
+causalpfn==0.1.5
+statsmodels==0.14.6
+patsy==1.0.2

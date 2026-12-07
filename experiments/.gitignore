@@ -1,0 +1,4 @@
+data/
+outputs/
+*.tar.gz
+__pycache__/

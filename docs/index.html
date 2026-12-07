@@ -1,0 +1,1603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MatrixFormer</title>
+<meta name="description" content="MatrixFormer: a pretrained transformer foundation model for zero-shot matrix completion.">
+<meta property="og:title" content="MatrixFormer: A Foundation Model for Matrix Completion">
+<meta property="og:description" content="Fill missing entries in numerical matrices with pretrained transformers. No training or fine-tuning.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jacobf18.github.io/MatrixFormer/">
+<meta property="og:image" content="https://jacobf18.github.io/MatrixFormer/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MatrixFormer logo: a 3 by 3 grid with one row and column highlighted, beside the title MatrixFormer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MatrixFormer: A Foundation Model for Matrix Completion">
+<meta name="twitter:description" content="Fill missing entries in numerical matrices with pretrained transformers. No training or fine-tuning.">
+<meta name="twitter:image" content="https://jacobf18.github.io/MatrixFormer/assets/og-image.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fbfbfa;
+  --surface: #ffffff;
+  --surface-2: #f3f3f0;
+  --text: #1b1d21;
+  --muted: #5d636e;
+  --border: #e3e3de;
+  --accent: #3b5bdb;
+  --accent-soft: #e7ecfd;
+  --general: #3b5bdb;
+  --warm: #d9480f;
+  --missing: #e9e9e4;
+  --hatch: #c9c9c2;
+  --code-bg: #f5f5f2;
+  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111317;
+    --surface: #181b20;
+    --surface-2: #1f232a;
+    --text: #e8e9ec;
+    --muted: #9aa1ad;
+    --border: #2b3038;
+    --accent: #8ea5ff;
+    --accent-soft: #232b45;
+    --general: #8ea5ff;
+    --warm: #ff9b63;
+    --missing: #23272e;
+    --hatch: #3a404a;
+    --code-bg: #1b1f25;
+    --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111317;
+  --surface: #181b20;
+  --surface-2: #1f232a;
+  --text: #e8e9ec;
+  --muted: #9aa1ad;
+  --border: #2b3038;
+  --accent: #8ea5ff;
+  --accent-soft: #232b45;
+  --general: #8ea5ff;
+  --warm: #ff9b63;
+  --missing: #23272e;
+  --hatch: #3a404a;
+  --code-bg: #1b1f25;
+  --shadow: none;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.65 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, pre { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-ligatures: none; }
+:not(pre) > code {
+  font-size: .88em;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: .05em .35em;
+}
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+
+/* Nav */
+nav.top {
+  position: sticky; top: 0; z-index: 10;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+nav.top .wrap { display: flex; align-items: center; gap: 20px; height: 56px; }
+nav.top .brand { font-weight: 700; color: var(--text); letter-spacing: -.01em; display: inline-flex; align-items: center; gap: 9px; }
+nav.top .brand:hover { text-decoration: none; }
+nav.top .brand img { display: block; }
+nav.top .links { display: flex; gap: 18px; margin-left: auto; font-size: 14px; white-space: nowrap; }
+@media (max-width: 420px) { nav.top .links { gap: 14px; } nav.top .wrap { gap: 12px; } }
+nav.top .links a { color: var(--muted); }
+nav.top .links a:hover { color: var(--text); text-decoration: none; }
+@media (max-width: 640px) { nav.top .links .opt { display: none; } }
+
+/* Hero */
+header.hero { padding: 64px 0 40px; }
+.hero-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
+@media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; gap: 32px; } }
+.eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+h1 { font-size: clamp(34px, 5vw, 50px); line-height: 1.08; letter-spacing: -.025em; margin: 10px 0 16px; }
+.lede { font-size: 18px; color: var(--muted); margin: 0 0 12px; max-width: 34em; }
+.authors { font-size: 14.5px; color: var(--muted); margin: 16px 0 24px; }
+.authors b { color: var(--text); font-weight: 600; }
+.authors a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 30%, transparent); text-underline-offset: 3px; }
+.authors a:hover { color: var(--accent); text-decoration-color: currentColor; }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 16px; border-radius: 8px; font-size: 14.5px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  box-shadow: var(--shadow);
+}
+.btn:hover { text-decoration: none; border-color: var(--muted); }
+.btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+.btn svg { width: 16px; height: 16px; }
+
+/* Matrix demo */
+.demo {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 20px; box-shadow: var(--shadow);
+}
+.demo-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 12px; }
+.demo-head .label { font-size: 13px; color: var(--muted); }
+.demo-head .label b { color: var(--text); }
+.grid {
+  display: grid; gap: 3px;
+  grid-template-columns: repeat(9, 1fr);
+}
+.cell {
+  aspect-ratio: 1; border-radius: 3px;
+  display: flex; align-items: center; justify-content: center;
+  font: 500 10px "JetBrains Mono", monospace;
+  color: rgba(0,0,0,.55);
+  transition: background-color .5s ease, box-shadow .5s ease, transform .4s ease;
+}
+.cell.missing {
+  background: var(--missing) !important;
+  background-image: repeating-linear-gradient(45deg, var(--hatch) 0 1.5px, transparent 1.5px 6px) !important;
+  color: transparent;
+}
+.cell.filled { box-shadow: inset 0 0 0 2px var(--text); }
+.cell.pop { transform: scale(1.12); }
+.demo-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 12px; flex-wrap: wrap; }
+.legend { display: flex; gap: 14px; font-size: 12.5px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.sw.obs { background: linear-gradient(90deg, #a5b4fc, #86dfc4, #fcd34d); }
+.sw.mis { background: var(--missing); background-image: repeating-linear-gradient(45deg, var(--hatch) 0 1.5px, transparent 1.5px 5px); }
+.sw.fil { background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--text); }
+button.run {
+  font: 600 13.5px Inter, sans-serif; cursor: pointer;
+  padding: 7px 14px; border-radius: 7px; border: 0;
+  background: var(--accent); color: #fff;
+}
+:root[data-theme="dark"] button.run { color: #111; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) button.run { color: #111; } }
+button.run:disabled { opacity: .6; cursor: default; }
+.note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+/* Sections */
+section { padding: 56px 0; border-top: 1px solid var(--border); }
+h2 { font-size: 28px; letter-spacing: -.02em; margin: 0 0 8px; line-height: 1.2; }
+h3 { font-size: 18px; margin: 28px 0 8px; letter-spacing: -.01em; }
+.sub { color: var(--muted); margin: 0 0 28px; max-width: 46em; }
+
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+@media (max-width: 760px) { .cards { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+.card h3 { margin: 0 0 6px; font-size: 16px; }
+.card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+.card .ic { width: 32px; height: 32px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+.card .ic svg { width: 18px; height: 18px; }
+
+/* Diagram */
+.figure { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; overflow-x: auto; }
+.figure svg { display: block; width: 100%; min-width: 680px; height: auto; }
+.figure svg text { font-family: Inter, sans-serif; fill: var(--text); }
+.figure svg .muted { fill: var(--muted); }
+.figure svg .box { fill: var(--surface-2); stroke: var(--border); }
+.figure svg .boxa { fill: var(--accent-soft); stroke: var(--accent); }
+.figure svg .line { stroke: var(--muted); fill: none; stroke-width: 1.5; }
+.figure svg .gen { fill: var(--general); }
+.figure svg .spec { fill: var(--warm); }
+.figure svg .genl { stroke: var(--general); }
+.figure svg .specl { stroke: var(--warm); }
+.figcap { font-size: 13.5px; color: var(--muted); margin-top: 12px; }
+.scroll-hint { display: none; font-size: 12px; color: var(--muted); margin-top: 6px; }
+@media (max-width: 720px) { .scroll-hint { display: block; } }
+
+.steps { counter-reset: s; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 32px; margin-top: 28px; }
+@media (max-width: 760px) { .steps { grid-template-columns: 1fr; } }
+.step { position: relative; padding-left: 40px; }
+.step::before {
+  counter-increment: s; content: counter(s);
+  position: absolute; left: 0; top: 2px;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--accent-soft); color: var(--accent);
+  font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center;
+}
+.step h4 { margin: 0 0 4px; font-size: 15.5px; }
+.step p { margin: 0; color: var(--muted); font-size: 14.5px; }
+
+.formula {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 18px 20px; font: 15px/1.9 "JetBrains Mono", monospace; overflow-x: auto;
+}
+.formula .g { color: var(--general); font-weight: 600; }
+.formula .s { color: var(--warm); font-weight: 600; }
+.formula .c { color: var(--muted); font-size: 13px; }
+/* Tables */
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+td.num { font-family: "JetBrains Mono", monospace; font-size: 13.5px; }
+.table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; }
+.table-wrap tr:last-child td { border-bottom: 0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media (max-width: 820px) { .two { grid-template-columns: 1fr; } }
+
+/* Code */
+.code { position: relative; background: var(--code-bg); border: 1px solid var(--border); border-radius: 12px; margin: 0 0 16px; }
+.code .bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px 8px 16px; border-bottom: 1px solid var(--border); font-size: 12.5px; color: var(--muted); }
+.code pre { margin: 0; padding: 14px 16px; overflow-x: auto; font-size: 13.5px; line-height: 1.6; }
+.copy { font: 500 12px Inter, sans-serif; cursor: pointer; background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 6px; padding: 3px 9px; }
+.copy:hover { color: var(--text); border-color: var(--muted); }
+.tk-k { color: #a626a4; } .tk-s { color: #50a14f; } .tk-c { color: #8a8f98; font-style: italic; } .tk-n { color: #c18401; } .tk-f { color: #4078f2; }
+:root[data-theme="dark"] .tk-k { color: #d19ae6; } :root[data-theme="dark"] .tk-s { color: #98c379; } :root[data-theme="dark"] .tk-n { color: #e5c07b; } :root[data-theme="dark"] .tk-f { color: #7fb0ff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tk-k { color: #d19ae6; } :root:not([data-theme="light"]) .tk-s { color: #98c379; } :root:not([data-theme="light"]) .tk-n { color: #e5c07b; } :root:not([data-theme="light"]) .tk-f { color: #7fb0ff; } }
+
+.tabs { display: flex; gap: 4px; margin-bottom: 12px; flex-wrap: wrap; }
+.tab { font: 500 13.5px Inter, sans-serif; cursor: pointer; padding: 6px 12px; border-radius: 7px; border: 1px solid transparent; background: transparent; color: var(--muted); }
+.tab[aria-selected="true"] { background: var(--surface); border-color: var(--border); color: var(--text); }
+.panel[hidden] { display: none; }
+
+.callout { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; font-size: 14.5px; margin: 20px 0 0; }
+
+/* Deep dive */
+:root { --corner: #c4b5fd; --clsc: #fda4af; --clsr: #fdba74; --blk: var(--accent); --enc: #12b886; --dec: var(--warm); }
+.deep { margin-top: 56px; padding-top: 40px; border-top: 1px dashed var(--border); }
+.deep h3 { font-size: 20px; margin: 44px 0 10px; scroll-margin-top: 72px; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.toc a { font-size: 13.5px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); }
+.toc a:hover { color: var(--text); text-decoration: none; border-color: var(--muted); }
+.prose { margin: 0 0 12px; max-width: 46em; }
+.facts { margin: 0 0 12px; padding-left: 20px; font-size: 15px; color: var(--muted); }
+.facts li { margin-bottom: 6px; }
+.facts b { color: var(--text); font-weight: 600; }
+.budget { display: flex; height: 38px; border-radius: 8px; overflow: hidden; font: 600 13px Inter, sans-serif; color: #fff; }
+.budget div { display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; }
+.b-enc { background: var(--enc); } .b-blk { background: var(--blk); } .b-dec { background: var(--dec); }
+:root[data-theme="dark"] .budget { color: #111; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .budget { color: #111; } }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
+.d-enc { background: var(--enc); } .d-blk { background: var(--blk); } .d-dec { background: var(--dec); }
+.axial { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; align-items: start; }
+@media (max-width: 820px) { .axial { grid-template-columns: 1fr; } }
+.axgrid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; cursor: pointer; max-width: 440px; margin: 0 auto; }
+#gridSvg, #binSvg { max-width: 400px; margin: 0 auto; }
+.axgrid div { aspect-ratio: 1; border-radius: 3px; background: var(--surface-2); border: 1px solid var(--border); transition: background-color .25s; }
+.axgrid div.hl { background: color-mix(in srgb, var(--accent) 45%, transparent); border-color: transparent; }
+.axgrid div.hl2 { background: color-mix(in srgb, var(--warm) 40%, transparent); border-color: transparent; }
+.axgrid div.sel { background: var(--text); border-color: var(--text); }
+#gridSvg text, #binSvg text { font-family: Inter, sans-serif; fill: var(--muted); font-size: 11px; }
+
+/* Training */
+:root { --f1: #3b5bdb; --f2: #12b886; --f3: #d9480f; --f4: #ae3ec9; }
+:root[data-theme="dark"] { --f1: #8ea5ff; --f2: #38d9a9; --f3: #ff9b63; --f4: #e599f7; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --f1: #8ea5ff; --f2: #38d9a9; --f3: #ff9b63; --f4: #e599f7; } }
+.phases { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0 12px; }
+@media (max-width: 860px) { .phases { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .phases { grid-template-columns: 1fr; } }
+.phase { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; position: relative; }
+.phase.ph-teach { border-style: dashed; background: transparent; }
+.ph-tag { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.phase h4 { margin: 4px 0 2px; font-size: 16px; }
+.ph-num { font: 500 13px "JetBrains Mono", monospace; color: var(--muted); margin-bottom: 8px; }
+.phase ul { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--muted); }
+.phase li { margin-bottom: 3px; }
+.mini-h { margin: 18px 0 6px; font-size: 15px; }
+.masks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 8px; max-width: 880px; }
+@media (max-width: 760px) { .masks { grid-template-columns: 1fr 1fr; } }
+.mask-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+.mask-card .mg2 { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; }
+.mask-card .mg2 i { aspect-ratio: 1; border-radius: 2px; background: color-mix(in srgb, var(--accent) 55%, transparent); }
+.mask-card .mg2 i.m { background: var(--missing); background-image: repeating-linear-gradient(45deg, var(--hatch) 0 1px, transparent 1px 4px); }
+.mask-card b { display: block; font-size: 13.5px; margin-top: 8px; }
+.mask-card span { font-size: 12.5px; color: var(--muted); }
+#specSvg text { font-family: Inter, sans-serif; fill: var(--muted); font-size: 11px; }
+#specSvg { max-width: 400px; margin: 0 auto; display: block; }
+
+/* Results */
+:root { --mf: #2a78d6; --mf2: #8db7ea; --alt: #eb6834; --base: #85857f; --hl-row: rgba(42,120,214,.07); }
+:root[data-theme="dark"] { --mf: #3987e5; --mf2: #6f9fd8; --alt: #d95926; --base: #6b6f78; --hl-row: rgba(57,135,229,.12); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mf: #3987e5; --mf2: #6f9fd8; --alt: #d95926; --base: #6b6f78; --hl-row: rgba(57,135,229,.12); } }
+.r-h { font-size: 20px; margin: 44px 0 8px; }
+.viz-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px 14px; margin-top: 14px; }
+@media (max-width: 520px) { .viz-card { padding: 14px 12px 10px; } }
+.viz-controls { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 8px; }
+.viz-controls .tabs { margin-bottom: 0; background: var(--surface-2); border-radius: 9px; padding: 3px; }
+.viz-controls .tab { padding: 5px 11px; font-size: 13px; }
+.viz-title { font-size: 13.5px; color: var(--muted); margin: 6px 0 2px; }
+.viz svg, .multiples svg { display: block; width: 100%; overflow: visible; }
+.viz text, .multiples text { font-family: Inter, sans-serif; font-size: 12px; fill: var(--muted); }
+.viz text.lbl, .multiples text.lbl { fill: var(--text); }
+.viz text.val, .multiples text.val { fill: var(--text); font-variant-numeric: tabular-nums; }
+.viz text.hl, .multiples text.hl { font-weight: 600; }
+.multiples { display: grid; gap: 16px 24px; }
+.multiples.m2 { grid-template-columns: 1fr 1fr; }
+.multiples.m3 { grid-template-columns: repeat(3, 1fr); }
+.multiples.m4 { grid-template-columns: 1fr 1fr; }
+@media (max-width: 760px) { .multiples.m2, .multiples.m3, .multiples.m4 { grid-template-columns: 1fr; } }
+.panel-title { font-size: 13.5px; font-weight: 600; margin: 4px 0 2px; }
+.viz-cap { font-size: 13px; color: var(--muted); margin: 10px 0 6px; }
+.viz-legend { margin-bottom: 8px; }
+.key { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; }
+.viz-table summary { font-size: 13px; color: var(--accent); cursor: pointer; padding: 4px 0; }
+.viz-table table { font-size: 13px; margin-top: 8px; }
+.viz-table th, .viz-table td { padding: 6px 10px; }
+.viz-table .tw { overflow-x: auto; }
+.viz-tip {
+  position: fixed; z-index: 50; pointer-events: none;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; font-size: 12.5px; line-height: 1.5;
+  box-shadow: 0 4px 16px rgba(0,0,0,.12); max-width: 260px;
+}
+.viz-tip b { font-weight: 600; }
+.viz-tip .row { display: flex; align-items: center; gap: 6px; }
+.viz-tip .row i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.viz-tip .num { font-variant-numeric: tabular-nums; margin-left: auto; padding-left: 12px; }
+
+footer { border-top: 1px solid var(--border); padding: 28px 0 40px; color: var(--muted); font-size: 13.5px; }
+footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+.theme-toggle { background: transparent; border: 1px solid var(--border); border-radius: 7px; width: 32px; height: 32px; cursor: pointer; color: var(--muted); display: flex; align-items: center; justify-content: center; }
+.theme-toggle svg { width: 16px; height: 16px; }
+</style>
+</head>
+<body>
+
+<nav class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="assets/logo-64.png" alt="" width="26" height="26">MatrixFormer</a>
+    <div class="links">
+      <a href="#results">Results</a>
+      <a href="#how" class="opt">How it works</a>
+      <a href="#training" class="opt">Training</a>
+      <a href="#quickstart">Quickstart</a>
+      <a href="#cite" class="opt">Cite</a>
+    </div>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle color theme">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Foundation model · Matrix completion</div>
+      <h1>MatrixFormer</h1>
+      <p class="lede">A pretrained transformer that fills in the missing entries of any numerical matrix: ratings, panels, sensor grids, tables. No training, no fine-tuning, no hyperparameters to tune.</p>
+      <p class="authors">
+        <b><a href="https://dsaha04.github.io/">Dwaipayan Saha</a></b>*, <b><a href="https://jacobf18.github.io">Jacob Feitelberg</a></b>*, <b><a href="https://kyuseongchoi5.github.io/">Kyuseong Choi</a></b>*, <a href="https://raazdwivedi.github.io/">Raaz Dwivedi</a>, <a href="https://sites.google.com/view/anishagarwal/home">Anish Agarwal</a><br>
+        <span style="font-size:13px">* Equal contribution</span>
+      </p>
+      <div class="btns">
+        <a class="btn primary" href="https://arxiv.org/abs/2610.06751">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+          Paper
+        </a>
+        <a class="btn" href="https://github.com/jacobf18/MatrixFormer">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+          Code
+        </a>
+        <a class="btn" href="https://huggingface.co/Tabimpute/MatrixFormer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg>
+          Weights
+        </a>
+      </div>
+    </div>
+
+    <div class="demo" aria-label="Animated illustration of matrix completion">
+      <div class="demo-head">
+        <div class="label" id="demoLabel"><b>12 × 9</b> matrix · <b>30</b> missing</div>
+        <button class="run" id="runBtn">Complete matrix</button>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="demo-foot">
+        <div class="legend">
+          <span><i class="sw obs"></i>Observed</span>
+          <span><i class="sw mis"></i>Missing</span>
+          <span><i class="sw fil"></i>Imputed</span>
+        </div>
+      </div>
+      <div class="note">Illustration on a synthetic low-rank matrix, the same shape as the package's built-in demo. Not live model output.</div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="cards">
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></div>
+        <h3>Zero-shot</h3>
+        <p>Pretrained once on synthetic matrices. At inference, one forward pass completes your matrix. No weights are updated.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div>
+        <h3>Any shape</h3>
+        <p>Attention along rows and columns works for any number of rows and columns. Large matrices are processed in overlapping windows.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <h3>Observed entries kept</h3>
+        <p>Only missing cells are predicted. Every observed value is returned exactly, in its original units.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="results">
+  <div class="wrap">
+    <h2>Results</h2>
+    <p class="sub">The current release is one MatrixFormer network, trained on 250,000 additional synthetic matrices. It is available from <a href="https://huggingface.co/Tabimpute/MatrixFormer">Hugging Face</a>.</p>
+    <h3 class="r-h">Released model: matched tabular comparison</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Benchmark</th><th>Previous NRMSE</th><th>New NRMSE</th><th>Error reduction</th></tr>
+      <tr><td>MissBench</td><td class="num">1.415619</td><td class="num">1.256252</td><td class="num">11.3%</td></tr>
+      <tr><td>UCI</td><td class="num">1.442289</td><td class="num">1.285373</td><td class="num">10.9%</td></tr>
+    </table></div>
+    <p class="figcap">Identical masks across 2,091 MissBench and 3,058 UCI cases. Primary NRMSE uses held-out-truth column SD, with seeds, rates and patterns averaged before datasets. RecSys and causal evaluations of these weights were pending at release.</p>
+    <h3 class="r-h">Historical paper benchmarks</h3>
+    <p class="prose">The charts below retain the previous single-checkpoint model's paper results, not results for the new 250k checkpoint. Their earlier evaluation protocol differs from the matched comparison above. Hover for exact values.</p>
+
+    <!-- Imputation -->
+    <h3 class="r-h">Tabular imputation</h3>
+    <p class="prose">Historical tabular results for the previous checkpoint, scored on masked cells with column-normalized RMSE (NRMSE). <b>MissBench</b>: 42 OpenML dataset entries under 11 missingness mechanisms at 40% missingness. <b>UCI</b>: 12 datasets under MCAR, MAR and MNAR at 10–50% missingness, with 10 repeats each. Use the matched comparison above for the currently released checkpoint; these older scores use a different evaluation protocol.</p>
+    <div class="viz-card">
+      <div class="viz-controls">
+        <div class="tabs" role="tablist" id="impSuite">
+          <button class="tab" role="tab" aria-selected="true" data-key="missbench">MissBench</button>
+          <button class="tab" role="tab" aria-selected="false" data-key="uci">UCI</button>
+        </div>
+        <div class="tabs" role="tablist" id="impPat">
+          <button class="tab" role="tab" aria-selected="true" data-key="overall">Overall</button>
+          <button class="tab" role="tab" aria-selected="false" data-key="MCAR">MCAR</button>
+          <button class="tab" role="tab" aria-selected="false" data-key="MAR">MAR</button>
+          <button class="tab" role="tab" aria-selected="false" data-key="MNAR">MNAR</button>
+        </div>
+      </div>
+      <div class="viz-title" id="impTitle"></div>
+      <div class="viz" id="impChart"></div>
+      <p class="viz-cap">Lower is better. Whiskers are 95% intervals from 10,000 dataset-bootstrap resamples. Rows are sorted by overall NRMSE, and that order is kept across patterns. † marks incomplete coverage.</p>
+      <details class="viz-table"><summary>Show data table</summary><div id="impTable"></div></details>
+    </div>
+
+    <!-- RecSys -->
+    <h3 class="r-h">Recommender systems</h3>
+    <p class="prose">Rating prediction on sparse user–item matrices, with a frozen 80/20 rating holdout. Baselines are Cornac's collaborative-filtering models. RMSE and MAE are in rating units, averaged over test users. The single MatrixFormer beats every baseline on MovieLens 100K (RMSE 0.8926 vs 0.8998 for SVD). On Netflix it trails SVD slightly (RMSE 0.8666 vs 0.8621).</p>
+    <div class="viz-card">
+      <div class="viz-controls">
+        <div class="tabs" role="tablist" id="recData">
+          <button class="tab" role="tab" aria-selected="true" data-key="ml">MovieLens 100K</button>
+          <button class="tab" role="tab" aria-selected="false" data-key="nf">Netflix small</button>
+        </div>
+      </div>
+      <div class="multiples m2" id="recChart"></div>
+      <p class="viz-cap">Lower is better. The axis is zoomed to separate the top methods. BPR is trained for ranking, not rating calibration, so it falls off the scale; its value is shown at the edge.</p>
+      <details class="viz-table"><summary>Show data table</summary><div id="recTable"></div></details>
+    </div>
+
+    <!-- LLM -->
+    <h3 class="r-h">Language-model benchmark completion</h3>
+    <p class="prose">Rows are language models and columns are benchmark tasks. For a held-out model we reveal its scores on <i>k</i> tasks chosen by greedy mutual information, then predict the rest. The baseline is the Gaussian conditional-mean estimator from the task-selection release. MatrixFormer is higher than the Gaussian estimator on MTEB, Merged and BenchPress, with the largest gains on the two sparsest matrices. The Gaussian estimator is slightly higher on dense MMLU.</p>
+    <div class="viz-card">
+      <div class="legend viz-legend">
+        <span><i class="key" style="background:var(--mf)"></i>MatrixFormer</span>
+        <span><i class="key" style="background:var(--alt)"></i>Gaussian conditional mean</span>
+      </div>
+      <div class="multiples m4" id="llmChart"></div>
+      <p class="viz-cap">R² on held-out scores, higher is better, averaged over ten model folds. Each panel has its own y-axis. Observed fractions: MTEB 77%, MMLU 100%, Merged 31%, BenchPress 34%.</p>
+      <details class="viz-table"><summary>Show data table</summary><div id="llmTable"></div></details>
+    </div>
+
+    <!-- Runtime -->
+    <h3 class="r-h">Inference speed</h3>
+    <p class="prose">TabImpute builds a separate prediction problem for every missing entry. MatrixFormer completes the whole matrix in one forward pass. With 10 columns, the speedup grows from 2.1× at 16 rows to 107× at 1,024 rows: 4.17 s for TabImpute vs 0.039 s for MatrixFormer.</p>
+    <div class="viz-card">
+      <div class="legend viz-legend">
+        <span><i class="key" style="background:var(--mf)"></i>MatrixFormer</span>
+        <span><i class="key" style="background:var(--alt)"></i>TabImpute (legacy)</span>
+      </div>
+      <div class="viz" id="rtChart"></div>
+      <p class="viz-cap">Median runtime on one NVIDIA H200, 10 columns, both axes logarithmic. These historical measurements used an earlier checkpoint with the same architecture and one-network inference; they are not a new timing run of the current weights.</p>
+      <details class="viz-table"><summary>Show data table</summary><div id="rtTable"></div></details>
+    </div>
+
+    <p class="figcap" style="margin-top:20px">The paper's benchmark runs use task-specific preprocessing that this package does not include (for example, bias centering for ratings), so running the package's generic recipe will not reproduce every number exactly. See <a href="#quickstart">Good to know</a>.</p>
+  </div>
+</section>
+
+<div class="viz-tip" id="vizTip" hidden></div>
+
+<section id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="sub">Each matrix cell becomes a token. Eight transformer blocks alternate attention along rows and along columns, so every cell can borrow information from its row and its column. A decoder then predicts a distribution over the missing value.</p>
+
+    <div class="figure">
+      <svg viewBox="0 0 980 300" role="img" aria-label="MatrixFormer architecture diagram">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 10 5 0 10z" fill="currentColor" style="fill: var(--muted)"/>
+          </marker>
+          <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="5" height="5" style="fill: var(--missing)"/>
+            <line x1="0" y1="0" x2="0" y2="5" style="stroke: var(--hatch)" stroke-width="2"/>
+          </pattern>
+        </defs>
+
+        <!-- Input matrix -->
+        <text x="70" y="40" text-anchor="middle" font-size="13" font-weight="600">Input</text>
+        <g id="inMatrix"></g>
+        <text x="70" y="232" text-anchor="middle" font-size="11.5" class="muted">NaN = missing</text>
+        <text x="70" y="248" text-anchor="middle" font-size="11.5" class="muted">column-normalized</text>
+
+        <path class="line" d="M130 140 H168" marker-end="url(#arr)"/>
+
+        <!-- Encoder -->
+        <rect class="box" x="172" y="60" width="150" height="160" rx="10"/>
+        <text x="247" y="84" text-anchor="middle" font-size="13" font-weight="600">Cell encoder</text>
+        <text x="247" y="110" text-anchor="middle" font-size="11.5" class="muted">value → MLP → 768-d</text>
+        <text x="247" y="130" text-anchor="middle" font-size="11.5" class="muted">missing → mask token</text>
+        <text x="247" y="150" text-anchor="middle" font-size="11.5" class="muted">+ missingness embedding</text>
+        <text x="247" y="178" text-anchor="middle" font-size="11.5" class="muted">+ 12 row &amp; 12 column</text>
+        <text x="247" y="194" text-anchor="middle" font-size="11.5" class="muted">CLS tokens</text>
+
+        <path class="line" d="M322 140 H360" marker-end="url(#arr)"/>
+
+        <!-- Transformer stack -->
+        <rect class="boxa" x="364" y="30" width="270" height="220" rx="12" stroke-width="1.5"/>
+        <text x="499" y="54" text-anchor="middle" font-size="13" font-weight="600">Axial transformer block</text>
+        <text x="610" y="54" text-anchor="end" font-size="12" font-weight="700" style="fill: var(--accent)">× 8</text>
+
+        <rect class="box" x="384" y="68" width="230" height="46" rx="8"/>
+        <text x="499" y="88" text-anchor="middle" font-size="12.5" font-weight="600">Attention across columns</text>
+        <text x="499" y="105" text-anchor="middle" font-size="11" class="muted">within each row · RMSNorm · RoPE</text>
+
+        <rect class="box" x="384" y="124" width="230" height="46" rx="8"/>
+        <text x="499" y="144" text-anchor="middle" font-size="12.5" font-weight="600">Attention across rows</text>
+        <text x="499" y="161" text-anchor="middle" font-size="11" class="muted">within each column · RMSNorm · RoPE</text>
+
+        <rect class="box" x="384" y="180" width="230" height="46" rx="8"/>
+        <text x="499" y="200" text-anchor="middle" font-size="12.5" font-weight="600">SwiGLU feed-forward</text>
+        <text x="499" y="217" text-anchor="middle" font-size="11" class="muted">per cell · 768 → 1536 → 768</text>
+
+        <path class="line" d="M634 140 H672" marker-end="url(#arr)"/>
+
+        <!-- Decoder -->
+        <rect class="box" x="676" y="60" width="140" height="160" rx="10"/>
+        <text x="746" y="84" text-anchor="middle" font-size="13" font-weight="600">Decoder</text>
+        <text x="746" y="106" text-anchor="middle" font-size="11.5" class="muted">MLP → 5000 bins</text>
+        <g id="hist"></g>
+        <text x="746" y="206" text-anchor="middle" font-size="11.5" class="muted">predictive mean</text>
+
+        <path class="line" d="M816 140 H854" marker-end="url(#arr)"/>
+
+        <!-- Output -->
+        <text x="912" y="40" text-anchor="middle" font-size="13" font-weight="600">Output</text>
+        <g id="outMatrix"></g>
+        <text x="912" y="232" text-anchor="middle" font-size="11.5" class="muted">original units,</text>
+        <text x="912" y="248" text-anchor="middle" font-size="11.5" class="muted">observed kept</text>
+      </svg>
+    </div>
+    <div class="scroll-hint">Scroll sideways to see the full diagram →</div>
+    <p class="figcap">One network, about 78M parameters. This is all MatrixFormer runs; no additional model is loaded.</p>
+
+    <div class="steps">
+      <div class="step">
+        <h4>Normalize each column</h4>
+        <p>Observed values are standardized per column, so columns in very different units become comparable. Predictions are mapped back afterwards.</p>
+      </div>
+      <div class="step">
+        <h4>Embed every cell</h4>
+        <p>Observed values pass through a small MLP. Missing cells get a learned mask token. A missingness embedding tells the model which is which, and learned CLS tokens border each row and column.</p>
+      </div>
+      <div class="step">
+        <h4>Alternate row and column attention</h4>
+        <p>Each block first lets cells in the same row attend to each other, then cells in the same column, then applies a per-cell feed-forward layer. Stacking eight blocks spreads information across the whole matrix.</p>
+      </div>
+      <div class="step">
+        <h4>Decode a distribution</h4>
+        <p>For each cell the decoder outputs probabilities over 5000 value bins. The prediction is the mean of that distribution, which is written into the missing cells only.</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <b>Trained only on synthetic data.</b> Every released network learned from randomly generated matrices with varied structure and missingness patterns. No real ratings or tables were used for gradient updates.
+    </div>
+
+    <!-- ===== Deep dive ===== -->
+    <div class="deep">
+      <div class="deep-head">
+        <h2 style="font-size:24px">Architecture deep dive</h2>
+        <p class="sub" style="margin-bottom:0">Everything below is read directly from the inference code in <a href="https://github.com/jacobf18/MatrixFormer/tree/main/src/matrixformer"><code>src/matrixformer</code></a> and the released model configs.</p>
+        <nav class="toc">
+          <a href="#d-budget">Parameter budget</a>
+          <a href="#d-grid">Token grid</a>
+          <a href="#d-axial">Axial attention</a>
+          <a href="#d-block">Block anatomy</a>
+          <a href="#d-decoder">Decoder</a>
+          <a href="#d-scale">Scaling to large matrices</a>
+        </nav>
+      </div>
+
+      <!-- Budget -->
+      <h3 id="d-budget">Where the 78M parameters live</h3>
+      <p class="prose">Each network has exactly 77,998,496 parameters. The eight transformer blocks hold 85% of them. The decoder is large too, because its last layer maps 1536 features to 5000 bin logits. The cell encoder is tiny: it only has to lift one scalar into a 768-dimensional token.</p>
+      <div class="budget" aria-label="Parameter budget by component">
+        <div class="b-enc" style="flex-basis:0.79%"></div>
+        <div class="b-blk" style="flex-basis:84.82%">8 blocks · 66.16M</div>
+        <div class="b-dec" style="flex-basis:14.39%">decoder · 11.23M</div>
+      </div>
+      <div class="table-wrap" style="margin-top:14px">
+        <table>
+          <tr><th>Component</th><th>Parameters</th><th>Share</th><th>What it contains</th></tr>
+          <tr><td><span class="dot d-enc"></span>Cell encoder</td><td class="num">612,864</td><td class="num">0.8%</td><td>Value MLP (1 → 768 → 768), mask token, 2 missingness embeddings, 12 + 12 CLS embeddings</td></tr>
+          <tr><td><span class="dot d-blk"></span>Each block</td><td class="num">8,269,827</td><td class="num">10.6%</td><td>Two attention layers (2.36M each), SwiGLU feed-forward (3.54M), 3 RMSNorms, 3 residual scales</td></tr>
+          <tr><td><span class="dot d-blk"></span>All 8 blocks</td><td class="num">66,158,616</td><td class="num">84.8%</td><td></td></tr>
+          <tr><td><span class="dot d-dec"></span>Decoder</td><td class="num">11,227,016</td><td class="num">14.4%</td><td>MLP 768 → 1536 → 1536 → 5000 with GELU</td></tr>
+        </table>
+      </div>
+
+      <!-- Token grid -->
+      <h3 id="d-grid">The token grid</h3>
+      <div class="two">
+        <div>
+          <p class="prose">An <i>R × C</i> input becomes an <i>(R + 12) × (C + 12)</i> grid of 768-dimensional tokens. There are no position embeddings at this stage; position enters later through RoPE inside attention.</p>
+          <ul class="facts">
+            <li><b>Observed cell:</b> its standardized value goes through <code>Linear(1, 768) → GELU → Linear(768, 768)</code>.</li>
+            <li><b>Missing cell:</b> replaced by one shared, learned <b>mask token</b>.</li>
+            <li><b>Every cell</b> then adds a <b>missingness embedding</b>, one of two learned vectors, so the model always knows which cells are real.</li>
+            <li><b>12 row-CLS tokens</b> are prepended to every row, and <b>12 column-CLS tokens</b> to every column. They are identical across rows (or columns) at input and become per-row and per-column summaries as attention runs.</li>
+            <li><b>Corner tokens</b> are the sum of a row-CLS and a column-CLS embedding.</li>
+          </ul>
+          <p class="prose">CLS tokens act as learned scratch registers. The decoder never reads them: it decodes only the <i>R × C</i> data cells.</p>
+        </div>
+        <div class="figure" style="padding:16px">
+          <svg id="gridSvg" viewBox="0 0 330 300" role="img" aria-label="Token grid layout with CLS bands" style="min-width:0"></svg>
+          <div class="legend" style="flex-wrap:wrap;margin-top:8px">
+            <span><i class="sw" style="background:var(--corner)"></i>Corner</span>
+            <span><i class="sw" style="background:var(--clsc)"></i>Column CLS</span>
+            <span><i class="sw" style="background:var(--clsr)"></i>Row CLS</span>
+            <span><i class="sw obs"></i>Observed</span>
+            <span><i class="sw mis"></i>Mask token</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Axial -->
+      <h3 id="d-axial">Axial attention: global context in one block</h3>
+      <p class="prose">Full attention over every cell would compare all <i>RC</i> tokens with each other. MatrixFormer instead factorizes attention along the two axes. Each block runs two separate attention layers with their own weights: first every row attends across its columns, then every column attends across its rows. After those two steps, a cell has seen its row, and through each cell in its column, every other row too. <b>A single block already has a receptive field covering the whole matrix.</b> Eight blocks repeat this mixing.</p>
+
+      <div class="axial">
+        <div class="figure" style="padding:16px">
+          <div class="tabs" role="tablist" id="axTabs" style="margin-bottom:10px">
+            <button class="tab" role="tab" aria-selected="true" data-step="1">1 · Row attention</button>
+            <button class="tab" role="tab" aria-selected="false" data-step="2">2 · Column attention</button>
+            <button class="tab" role="tab" aria-selected="false" data-step="3">Information after 1 block</button>
+          </div>
+          <div class="axgrid" id="axGrid"></div>
+          <p class="figcap" id="axCap" style="margin-bottom:0"></p>
+        </div>
+        <div>
+          <div class="table-wrap">
+            <table>
+              <tr><th colspan="2">Cost per block, 2000 × 1000 window</th></tr>
+              <tr><td>Full attention over all tokens</td><td class="num">4.1 × 10¹² pairs</td></tr>
+              <tr><td>Axial (rows, then columns)</td><td class="num">6.2 × 10⁹ pairs</td></tr>
+              <tr><td>Reduction</td><td class="num">≈ 670×</td></tr>
+            </table>
+          </div>
+          <p class="figcap">Token pairs scored by attention, including the 12 CLS rows and columns. Axial cost grows as <i>RC(R + C)</i> instead of <i>(RC)²</i>.</p>
+          <ul class="facts" style="margin-top:14px">
+            <li><b>16 heads</b> of width 48, bidirectional, no masking or dropout (PyTorch <code>scaled_dot_product_attention</code>).</li>
+            <li><b>Rotary position embeddings</b> on half of each head (the first 24 of 48 dimensions), base 10,000. The position is the row or column index within the window.</li>
+            <li><b>CLS tokens are not rotated.</b> RoPE starts after the 12 CLS positions, so they stay position-free registers.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Block -->
+      <h3 id="d-block">Block anatomy</h3>
+      <div class="two">
+        <div class="formula" style="font-size:14px">
+          <span class="c"># pre-norm residual updates; α are learned scalar gains</span><br>
+          h ← h + α<sub>row</sub> · RowAttn( RMSNorm₁(h) )<br>
+          h ← h + α<sub>col</sub> · ColAttn( RMSNorm₂(h) )<br><br>
+          <span class="c"># SwiGLU feed-forward, applied to every token independently</span><br>
+          n = RMSNorm₃(h)<br>
+          h ← h + α<sub>ffn</sub> · W<sub>out</sub>( SiLU(W<sub>gate</sub> n) ⊙ W<sub>val</sub> n )
+        </div>
+        <div>
+          <ul class="facts">
+            <li><b>Pre-norm with RMSNorm</b> (ε = 10⁻⁶) before each of the three sublayers.</li>
+            <li><b>Learned residual gains.</b> Each sublayer's output is multiplied by its own learned scalar α before it is added back, in the style of ReZero.</li>
+            <li><b>SwiGLU feed-forward</b> with hidden width 1536: a gated unit with separate gate and value projections.</li>
+            <li><b>Separate weights</b> for row attention and column attention in every block: 16 attention layers in total.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Decoder -->
+      <h3 id="d-decoder">Decoder: a distribution, not a point</h3>
+      <div class="two">
+        <div>
+          <p class="prose">For each data cell, a three-layer GELU MLP outputs 5000 logits. A softmax turns them into probabilities over 5000 value bins defined by fixed borders (<code>assets/borders.pt</code>), in units of column standard deviations. The imputed value is the mean of that distribution:</p>
+          <div class="formula" style="font-size:14px;margin:10px 0 14px">x̂ = Σ<sub>k</sub> softmax(logits)<sub>k</sub> · m<sub>k</sub></div>
+          <ul class="facts">
+            <li><b>Bins are not uniform.</b> About 300 bins cover each unit near the center, roughly 0.003 standard deviations wide. Half of all bins fall within ±4.2 standard deviations.</li>
+            <li><b>The range is wide:</b> borders run from −93 to +87 standard deviations, so outliers stay representable.</li>
+            <li><b>The two edge bins are open-ended tails.</b> Their representative values come from a half-normal fit rather than the bin midpoint.</li>
+            <li>The softmax and mean are always computed in <b>float32</b>, even under BF16 autocast.</li>
+          </ul>
+        </div>
+        <div class="figure" style="padding:16px">
+          <svg id="binSvg" viewBox="0 0 360 220" role="img" aria-label="Number of decoder bins per unit interval" style="min-width:0"></svg>
+          <p class="figcap" style="margin-bottom:0">Bin borders per one-standard-deviation interval, from −16 to +16. 37 borders lie outside this range.</p>
+        </div>
+      </div>
+
+      <!-- Scale -->
+      <h3 id="d-scale">Scaling to large matrices</h3>
+      <div class="cards">
+        <div class="card">
+          <h3>Global column normalization</h3>
+          <p>Means and population standard deviations come from the observed entries of the <i>whole</i> matrix before any windowing. An entirely missing column gets mean 0 and scale 1.</p>
+        </div>
+        <div class="card">
+          <h3>Overlapping windows</h3>
+          <p>Each axis is cut into windows of at most 2000 rows and 1000 columns. The last window is shifted back to end at the edge, so it overlaps its neighbor. Cells covered twice get the average of both predictions. For example, 4500 rows split into [0, 2000), [2000, 4000) and [2500, 4500).</p>
+        </div>
+        <div class="card">
+          <h3>Exact streaming</h3>
+          <p>Within a window, attention runs in batches of 32 rows or columns, the feed-forward in chunks of 8192 tokens, with in-place residual updates. Every sequence is still attended in full, so streaming bounds memory without changing the math.</p>
+        </div>
+      </div>
+      <p class="figcap" style="margin-top:14px">The hidden grid stays in float32 even under BF16 autocast: about 6.3 GB for a full 2000 × 1000 window, on top of the weights. Use smaller <code>max_rows</code> and <code>max_cols</code> to reduce it, at the cost of less context per window.</p>
+    </div>
+  </div>
+</section>
+
+<section id="training">
+  <div class="wrap">
+    <h2>Training</h2>
+    <p class="sub">Like prior-data fitted networks (TabPFN) and TabImpute, MatrixFormer's gradient updates use synthetic complete matrices, each masked into a reconstruction task. The earlier training phases below follow Section 2 and Appendix A of the <a href="https://arxiv.org/abs/2610.06751">paper</a>. The <a href="#single-training">current release</a> continues that single-model lineage.</p>
+
+    <!-- Phases -->
+    <h3 style="margin-top:8px">Three phases, one architecture</h3>
+    <p class="prose">Each phase continues from the best checkpoint of the previous one. Two frozen teacher models, trained beforehand from the base checkpoint, guide the main and size-extension phases.</p>
+    <div class="phases">
+      <div class="phase">
+        <div class="ph-tag">Phase 1</div>
+        <h4>Base</h4>
+        <div class="ph-num">17k updates</div>
+        <ul>
+          <li>Latent-factor matrices, rank 1–11</li>
+          <li>10–50 rows × 5–50 columns</li>
+          <li>40% MCAR missingness</li>
+          <li>AdamW, peak LR 2×10⁻⁴</li>
+        </ul>
+      </div>
+      <div class="phase ph-teach">
+        <div class="ph-tag">Side branch</div>
+        <h4>Teachers</h4>
+        <div class="ph-num">2 × 64k updates</div>
+        <ul>
+          <li>Two main-phase runs from the base model</li>
+          <li>One on the main data mixture, one on a continuous-spectrum variant</li>
+          <li>Trained on true values; best validation checkpoints frozen</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <div class="ph-tag">Phase 2</div>
+        <h4>Main</h4>
+        <div class="ph-num">128k updates</div>
+        <ul>
+          <li>Diverse spectral prior and missingness mechanisms</li>
+          <li>Teacher-distilled objective</li>
+          <li>Batches of 2 matrices, peak LR 10⁻⁵</li>
+          <li>Best checkpoint at 98k updates</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <div class="ph-tag">Phase 3</div>
+        <h4>Size extension</h4>
+        <div class="ph-num">5k updates</div>
+        <ul>
+          <li>Matrices grow in stages up to 2000 × 1000</li>
+          <li>20% of episodes stay at main-phase sizes</li>
+          <li>Peak LR 5×10⁻⁶</li>
+          <li>Selected after 4k updates</li>
+        </ul>
+      </div>
+    </div>
+    <p class="figcap">Size extension plays the role of context-length extension in language models. Attention cost grows with matrix size, so most training uses moderate sizes. A short final phase then adapts the model, including the range of its rotary positions, to large matrices.</p>
+
+    <div class="table-wrap" style="margin-top:16px">
+      <table>
+        <tr><th>Size-extension stage</th><th>Updates</th><th>Rows</th><th>Columns</th></tr>
+        <tr><td>Bridge</td><td class="num">1–500</td><td class="num">256–512</td><td class="num">128–256</td></tr>
+        <tr><td>Large</td><td class="num">501–1500</td><td class="num">512–1024</td><td class="num">256–512</td></tr>
+        <tr><td>Larger</td><td class="num">1501–3000</td><td class="num">768–1536</td><td class="num">384–768</td></tr>
+        <tr><td>Full</td><td class="num">3001–5000</td><td class="num">1024–2000</td><td class="num">512–1000</td></tr>
+      </table>
+    </div>
+
+    <!-- Synthetic prior -->
+    <h3>The synthetic data prior</h3>
+    <p class="prose">The main phase draws from four equally likely matrix families. Together they vary rank, the shape of the singular-value spectrum, the geometry of the singular vectors, matrix size, and which entries are observed.</p>
+    <div class="two">
+      <div>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Family</th><th>Rank <span style="text-transform:none">k</span></th><th>Tail exponent <span style="text-transform:none">α</span></th></tr>
+            <tr><td><span class="dot" style="background:var(--f1)"></span>Low-rank</td><td class="num">2–16</td><td class="num">0.2–2</td></tr>
+            <tr><td><span class="dot" style="background:var(--f2)"></span>Slow tail</td><td class="num">2–160</td><td class="num">0–0.5</td></tr>
+            <tr><td><span class="dot" style="background:var(--f3)"></span>Steep tail</td><td class="num">2–160</td><td class="num">1–2.5</td></tr>
+            <tr><td><span class="dot" style="background:var(--f4)"></span>Latent factor</td><td class="num">1–11</td><td class="num">n/a</td></tr>
+          </table>
+        </div>
+        <p class="prose" style="margin-top:16px">The three <b>spectral families</b> build <code>T = U diag(s) Vᵀ</code> with orthonormal <code>U</code>, <code>V</code>. Each singular value blends a fast-decaying head with a power-law tail and a terminal taper:</p>
+        <div class="formula" style="font-size:13px;margin-bottom:12px">
+          w<sub>j</sub> = (1 − e<sup>−ω</sup>) e<sup>−t<sub>j</sub>/H</sup><br>
+          g<sub>j</sub> = [ w<sub>j</sub> e<sup>−(t<sub>j</sub>/h)<sup>p</sup></sup> + (1 − w<sub>j</sub>) τ (1 + t<sub>j</sub>)<sup>−α</sup> ] · e<sup>−λ (t<sub>j</sub>/(k−1))<sup>q</sup></sup><br>
+          s<sub>j</sub> = s<sub>max</sub> · g<sub>j</sub> / g<sub>1</sub>, &nbsp; t<sub>j</sub> = j − 1
+        </div>
+        <p class="prose">The input adds tiny Gaussian noise (σ ≤ 10⁻³), but the target keeps the full clean signal. The <b>latent-factor family</b> sets <code>T = PQᵀ</code>, with each factor vector drawn from a Gaussian, Laplace, Student-t, spike-and-slab or centered Dirichlet distribution. It is kept at base-phase sizes as rehearsal, because training on spectral matrices alone degraded performance on it.</p>
+      </div>
+      <div>
+        <div class="figure" style="padding:16px">
+          <div class="demo-head" style="margin-bottom:6px">
+            <div class="label"><b>Sampled spectra</b> · s<sub>j</sub> / s<sub>1</sub>, log scale</div>
+            <button class="copy" id="resample">Resample</button>
+          </div>
+          <svg id="specSvg" viewBox="0 0 360 230" role="img" aria-label="Example singular value spectra from the three spectral families" style="min-width:0"></svg>
+          <div class="legend" style="flex-wrap:wrap">
+            <span><i class="sw" style="background:var(--f1)"></i>Low-rank</span>
+            <span><i class="sw" style="background:var(--f2)"></i>Slow tail</span>
+            <span><i class="sw" style="background:var(--f3)"></i>Steep tail</span>
+          </div>
+          <p class="figcap" style="margin-bottom:0">Drawn live in your browser from the formula above with the paper's parameter ranges (Table 7), two draws per family. Rank is capped at 100 for display; each curve drops to zero after its rank k.</p>
+        </div>
+        <h4 class="mini-h">Singular-vector geometry</h4>
+        <p class="prose" style="font-size:15px;color:var(--muted)">Each axis independently picks one of four constructions before QR orthonormalization: <b>Gaussian</b> (a uniformly random basis), <b>coherent</b> (variation concentrated in a few rows), <b>smooth</b> (random cosine features) or <b>offset-bearing</b> (a near-constant first direction).</p>
+      </div>
+    </div>
+
+    <!-- Masking -->
+    <h3>From matrices to training episodes</h3>
+    <p class="prose">Each family is paired with one of two masking schemes, giving eight equally weighted components: fixed 40% MCAR, or a mixed kernel that samples a missingness mechanism per matrix. Missingness can therefore depend on the values themselves.</p>
+    <div class="masks" id="masks"></div>
+    <div class="two" style="margin-top:20px">
+      <div class="table-wrap">
+        <table>
+          <tr><th>Mixed mechanism</th><th>Probability</th></tr>
+          <tr><td>MCAR: missing completely at random</td><td class="num">0.30</td></tr>
+          <tr><td>MAR: depends on observed values</td><td class="num">0.20</td></tr>
+          <tr><td>MNAR: depends on the hidden values</td><td class="num">0.20</td></tr>
+          <tr><td>Censoring below or above a quantile</td><td class="num">0.10</td></tr>
+          <tr><td>Two-phase subsampling</td><td class="num">0.10</td></tr>
+          <tr><td>Skip logic</td><td class="num">0.05</td></tr>
+          <tr><td>Cluster-level missingness</td><td class="num">0.05</td></tr>
+        </table>
+      </div>
+      <div>
+        <ul class="facts">
+          <li><b>Missing rate:</b> 40% with probability 0.25, otherwise 0.05 + 0.7·B with B ~ Beta(2, 2), so it ranges from 5% to 75%.</li>
+          <li><b>Sparse-support thinning</b> in 75% of episodes mimics new users with few ratings. The matrix is transposed with probability ½, then 10–40% of rows are picked and keep observations in only a log-uniform 1–60% of columns. The loss is scored on those rows' hidden entries.</li>
+          <li><b>Normalization</b> applies one per-column affine map to both the masked input and the clean target. For sparsely observed columns the variance is shrunk toward the pooled within-column variance: (SS<sub>c</sub> + v̄) / (n<sub>c</sub> + 1).</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Objective -->
+    <h3>Teacher–student objective</h3>
+    <p class="prose">The model is trained to predict a full distribution for every hidden entry. Its probabilistic terms are supervised by the true value. Its point prediction is instead <b>distilled toward two frozen teachers</b>: models with the same architecture that receive the same masked input. Their averaged predictive mean, with gradients stopped, becomes the point target.</p>
+    <div class="figure">
+      <svg viewBox="0 0 920 270" role="img" aria-label="Teacher-student training diagram">
+        <defs>
+          <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 10 5 0 10z" style="fill: var(--muted)"/>
+          </marker>
+        </defs>
+        <rect class="box" x="10" y="95" width="150" height="80" rx="10"/>
+        <text x="85" y="128" text-anchor="middle" font-size="13" font-weight="600">Masked episode</text>
+        <text x="85" y="148" text-anchor="middle" font-size="11.5" class="muted">synthetic X, mask M</text>
+
+        <path class="line" d="M160 120 C200 120 200 60 240 60" marker-end="url(#arr2)"/>
+        <path class="line" d="M160 150 C200 150 200 210 240 210" marker-end="url(#arr2)"/>
+
+        <rect class="boxa" x="244" y="28" width="170" height="64" rx="10" stroke-width="1.5"/>
+        <text x="329" y="56" text-anchor="middle" font-size="13" font-weight="600">Student θ</text>
+        <text x="329" y="75" text-anchor="middle" font-size="11.5" class="muted">being trained</text>
+
+        <rect class="box" x="244" y="170" width="170" height="80" rx="10" stroke-dasharray="4 3"/>
+        <text x="329" y="196" text-anchor="middle" font-size="13" font-weight="600">Teachers ψ₁, ψ₂</text>
+        <text x="329" y="214" text-anchor="middle" font-size="11.5" class="muted">frozen, same architecture</text>
+        <text x="329" y="232" text-anchor="middle" font-size="11.5" class="muted">mean of μ, stop-gradient</text>
+
+        <path class="line" d="M414 52 H520" marker-end="url(#arr2)"/>
+        <text x="467" y="44" text-anchor="middle" font-size="11" class="muted">distribution p</text>
+        <path class="line" d="M414 72 C470 72 470 130 520 130" marker-end="url(#arr2)"/>
+        <text x="455" y="112" text-anchor="middle" font-size="11" class="muted">mean μ</text>
+        <path class="line" d="M414 210 C470 210 470 150 520 150" marker-end="url(#arr2)"/>
+        <text x="455" y="196" text-anchor="middle" font-size="11" class="muted">μ̄</text>
+
+        <rect class="box" x="524" y="24" width="210" height="58" rx="8"/>
+        <text x="629" y="48" text-anchor="middle" font-size="12.5" font-weight="600">−log p(y) + 0.05 · CDF loss</text>
+        <text x="629" y="68" text-anchor="middle" font-size="11" class="muted">against the true value y</text>
+
+        <rect class="box" x="524" y="110" width="210" height="58" rx="8" style="stroke: var(--warm)"/>
+        <text x="629" y="134" text-anchor="middle" font-size="12.5" font-weight="600">2 · Huber(μ − μ̄)</text>
+        <text x="629" y="154" text-anchor="middle" font-size="11" class="muted">point loss vs. teacher mean</text>
+
+        <rect class="box" x="760" y="60" width="128" height="84" rx="10"/>
+        <text x="824" y="94" text-anchor="middle" font-size="13" font-weight="600">Σ over hidden</text>
+        <text x="824" y="112" text-anchor="middle" font-size="13" font-weight="600">scored entries</text>
+        <text x="824" y="130" text-anchor="middle" font-size="11" class="muted">mean per matrix</text>
+        <path class="line" d="M734 53 C748 53 748 90 758 90" marker-end="url(#arr2)"/>
+        <path class="line" d="M734 139 C748 139 748 115 758 115" marker-end="url(#arr2)"/>
+      </svg>
+    </div>
+    <div class="two" style="margin-top:20px">
+      <div class="formula" style="font-size:13.5px">
+        <span class="c"># per scored hidden entry, averaged over the set S</span><br>
+        L = −log p<sub>θ</sub>(y)<br>
+        &nbsp;&nbsp;+ 2 · ρ( μ<sub>θ</sub> − sg[ ½(μ<sub>ψ₁</sub> + μ<sub>ψ₂</sub>) ] )<br>
+        &nbsp;&nbsp;+ 0.05 · (1/O) Σ<sub>k</sub> ( F<sub>θ</sub>(b̃<sub>k</sub>) − 1{y ≤ b̃<sub>k</sub>} )²<br><br>
+        <span class="c"># ρ = Huber loss with threshold 1</span>
+      </div>
+      <ul class="facts">
+        <li><b>Negative log-likelihood</b> of the true value under the bar distribution trains the full predictive density.</li>
+        <li><b>CDF alignment</b> is a ranked probability score at the 5000 bin midpoints, a discrete form of CRPS.</li>
+        <li><b>Huber, not squared error,</b> for the point term: with squared error, a few extreme residuals dominated the point loss.</li>
+        <li><b>Teachers are training-only.</b> Inference is a single forward pass of one model.</li>
+      </ul>
+    </div>
+
+    <h3>Optimization</h3>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Setting</th><th>Main phase</th><th>Size extension</th></tr>
+        <tr><td>Optimizer</td><td>AdamW, β = (0.9, 0.999), weight decay 0.02</td><td>same</td></tr>
+        <tr><td>Gradient clipping</td><td class="num">0.5</td><td class="num">0.5</td></tr>
+        <tr><td>Peak learning rate</td><td class="num">1 × 10⁻⁵</td><td class="num">5 × 10⁻⁶</td></tr>
+        <tr><td>Schedule</td><td>600 warmup updates, cosine to 5%</td><td>200 warmup updates, cosine to 5%</td></tr>
+        <tr><td>Batch</td><td>2 matrices</td><td>2 matrices, accumulated serially</td></tr>
+        <tr><td>Precision</td><td colspan="2">FP32 parameters and Adam moments, BF16 compute</td></tr>
+        <tr><td>Model selection</td><td>lowest macro RMSE on a fixed synthetic validation suite</td><td>best large-matrix error, with ≤ 3% loss on main-size matrices</td></tr>
+      </table>
+    </div>
+
+    <h3 id="single-training">The single-model release</h3>
+    <p class="prose">The architecture and earlier training phases above are retained as background. The currently released weights continue the single-model lineage with a broader synthetic-prior mixture. The released snapshot contains 250,000 additional training matrices over 62,500 optimizer updates. These counts do not include earlier training.</p>
+    <ul class="facts">
+      <li><b>One network:</b> the architecture and inference interface are unchanged; only the learned weights are updated.</li>
+      <li><b>Reproducible release:</b> the SDK pins the checkpoint and config hashes in <code>assets/checkpoints.json</code>. Full release metadata is on <a href="https://huggingface.co/Tabimpute/MatrixFormer/blob/main/release.json">Hugging Face</a>.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quickstart">
+  <div class="wrap">
+    <h2>Quickstart</h2>
+    <p class="sub">Needs Python 3.10+, PyTorch 2.4+, NumPy and <code>huggingface-hub</code>. Weights download automatically from Hugging Face on first use. A GPU is optional.</p>
+
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-panel="p-install">Install</button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="p-python">Python</button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="p-cli">Command line</button>
+    </div>
+
+    <div class="panel" id="p-install">
+      <div class="code">
+        <div class="bar"><span>bash · CPU setup</span><button class="copy">Copy</button></div>
+<pre>git clone https://github.com/jacobf18/MatrixFormer.git
+cd MatrixFormer
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+python -m pip install "torch&gt;=2.4,&lt;3" --index-url https://download.pytorch.org/whl/cpu
+python -m pip install .
+python -m matrixformer --device cpu --precision float32   <span class="tk-c"># runs a small demo</span></pre>
+      </div>
+      <p class="figcap">For an NVIDIA GPU, install PyTorch from the <a href="https://pytorch.org/get-started/locally/">PyTorch selector</a> instead. See the <a href="https://github.com/jacobf18/MatrixFormer#install-and-first-run">README</a> for Windows and troubleshooting.</p>
+    </div>
+
+    <div class="panel" id="p-python" hidden>
+      <div class="code">
+        <div class="bar"><span>python</span><button class="copy">Copy</button></div>
+<pre><span class="tk-k">import</span> numpy <span class="tk-k">as</span> np
+<span class="tk-k">from</span> matrixformer <span class="tk-k">import</span> MatrixFormer
+
+matrix = np.array([
+    [<span class="tk-n">1.0</span>, <span class="tk-n">2.0</span>, np.nan],
+    [<span class="tk-n">2.0</span>, np.nan, <span class="tk-n">6.0</span>],
+    [<span class="tk-n">3.0</span>, <span class="tk-n">6.0</span>, <span class="tk-n">9.0</span>],
+])
+
+model = MatrixFormer.<span class="tk-f">from_pretrained</span>(device=<span class="tk-s">"cpu"</span>, precision=<span class="tk-s">"float32"</span>)
+completed = model.<span class="tk-f">impute</span>(matrix)
+
+<span class="tk-f">print</span>(completed)</pre>
+      </div>
+      <p class="figcap">Use <code>device="cuda"</code> on a GPU, where the default <code>amp_bfloat16</code> precision is used. Reuse the model object across matrices.</p>
+    </div>
+
+    <div class="panel" id="p-cli" hidden>
+      <div class="code">
+        <div class="bar"><span>bash</span><button class="copy">Copy</button></div>
+<pre>python -m matrixformer --input matrix.npy --output completed.npy \
+    --device cpu --precision float32</pre>
+      </div>
+      <p class="figcap">Input is a <code>.npy</code> array with <code>NaN</code> for missing entries. Only MatrixFormer is loaded; there is no model selector. Use <code>--download-only --local-dir ./checkpoints</code> to prepare an offline bundle.</p>
+    </div>
+
+    <div class="two" style="margin-top:32px">
+      <div>
+        <h3 style="margin-top:0">One pretrained model</h3>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Model</th><th>Networks</th><th>Weights</th></tr>
+            <tr><td><code>MatrixFormer</code><br><span style="color:var(--muted);font-size:13px">250k continuation checkpoint</span></td><td>One network for imputation and ratings (<a href="#single-training">how it was trained</a>)</td><td class="num">~312 MB</td></tr>
+          </table>
+        </div>
+      </div>
+      <div>
+        <h3 style="margin-top:0">Architecture at a glance</h3>
+        <div class="table-wrap">
+          <table>
+            <tr><td>Parameters per network</td><td class="num">77,998,496</td></tr>
+            <tr><td>Blocks · width · heads</td><td class="num">8 · 768 · 16</td></tr>
+            <tr><td>Feed-forward width</td><td class="num">1536 (SwiGLU)</td></tr>
+            <tr><td>Output bins</td><td class="num">5000</td></tr>
+            <tr><td>Default context window</td><td class="num">2000 × 1000</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <h3>Good to know</h3>
+    <ul style="color:var(--muted);font-size:15px;margin:0;padding-left:20px">
+      <li>Mark missing values with <code>np.nan</code>. Zeros and sentinels like <code>-999</code> are treated as observed.</li>
+      <li>Matrices larger than the context window are processed in overlapping windows; normalization uses the whole matrix.</li>
+      <li>Predictions are point estimates (means), not calibrated uncertainty intervals.</li>
+      <li>This package uses a generic column-normalized recipe. It does not include the benchmark-specific preprocessing behind some paper tables, so results there are not reproduced exactly. Benchmark results are in the <a href="https://arxiv.org/abs/2610.06751">paper</a>.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="cite">
+  <div class="wrap">
+    <h2>Citation</h2>
+    <p class="sub">If you use MatrixFormer, please cite the paper.</p>
+    <div class="code">
+      <div class="bar"><span>bibtex</span><button class="copy">Copy</button></div>
+<pre>@article{saha2026matrixformer,
+  title={MatrixFormer: A Foundation Model for Matrix Completion},
+  author={Saha, Dwaipayan and Feitelberg, Jacob and Choi, Kyuseong and Dwivedi, Raaz and Agarwal, Anish},
+  journal={arXiv preprint arXiv:2610.06751},
+  year={2026}
+}</pre>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>MatrixFormer · <a href="https://github.com/jacobf18/MatrixFormer">GitHub</a> · <a href="https://huggingface.co/Tabimpute/MatrixFormer">Hugging Face</a> · <a href="https://arxiv.org/abs/2610.06751">arXiv</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // Theme toggle (remembered per viewer; page works without storage)
+  var root = document.documentElement;
+  try { var saved = localStorage.getItem("mf-theme"); if (saved) root.setAttribute("data-theme", saved); } catch (e) {}
+  document.getElementById("themeToggle").addEventListener("click", function () {
+    var cur = root.getAttribute("data-theme") ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    var next = cur === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("mf-theme", next); } catch (e) {}
+  });
+
+  // Deterministic PRNG so the demo looks the same on every load
+  var seed = 7;
+  function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+
+  // Synthetic rank-2 matrix, 12 x 9
+  var R = 12, C = 9, M = [];
+  var u1 = [], u2 = [], v1 = [], v2 = [];
+  for (var i = 0; i < R; i++) { u1.push(rand() * 2 - 1); u2.push(rand() * 2 - 1); }
+  for (var j = 0; j < C; j++) { v1.push(rand() * 2 - 1); v2.push(rand() * 2 - 1); }
+  var lo = Infinity, hi = -Infinity;
+  for (i = 0; i < R; i++) {
+    M.push([]);
+    for (j = 0; j < C; j++) {
+      var x = 3 + 1.6 * u1[i] * v1[j] + 0.9 * u2[i] * v2[j];
+      M[i].push(x); lo = Math.min(lo, x); hi = Math.max(hi, x);
+    }
+  }
+  // 30 missing cells
+  var idx = []; for (i = 0; i < R * C; i++) idx.push(i);
+  for (i = idx.length - 1; i > 0; i--) { var k = Math.floor(rand() * (i + 1)); var t = idx[i]; idx[i] = idx[k]; idx[k] = t; }
+  var missing = {}; idx.slice(0, 30).forEach(function (n) { missing[n] = true; });
+
+  function color(x) {
+    // indigo -> amber ramp, readable with dark cell text in both themes
+    var t = (x - lo) / (hi - lo);
+    var a = [165, 180, 252], m = [134, 223, 196], b = [252, 211, 77];
+    if (t < 0.5) { b = m; t = t * 2; } else { a = m; t = (t - 0.5) * 2; }
+    var c = a.map(function (v, q) { return Math.round(v + (b[q] - v) * t); });
+    return "rgb(" + c.join(",") + ")";
+  }
+
+  var grid = document.getElementById("grid"), cells = [];
+  for (i = 0; i < R; i++) for (j = 0; j < C; j++) {
+    var d = document.createElement("div");
+    var n = i * C + j;
+    d.className = "cell" + (missing[n] ? " missing" : "");
+    d.style.backgroundColor = color(M[i][j]);
+    d.textContent = M[i][j].toFixed(1);
+    grid.appendChild(d); cells.push(d);
+  }
+
+  var btn = document.getElementById("runBtn"), label = document.getElementById("demoLabel");
+  var done = false;
+  btn.addEventListener("click", function () {
+    if (done) {
+      cells.forEach(function (c, n) { if (missing[n]) { c.classList.add("missing"); c.classList.remove("filled"); } });
+      done = false; btn.textContent = "Complete matrix";
+      label.innerHTML = "<b>12 × 9</b> matrix · <b>30</b> missing";
+      return;
+    }
+    btn.disabled = true;
+    var order = idx.slice(0, 30);
+    var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    order.forEach(function (n, q) {
+      setTimeout(function () {
+        var c = cells[n];
+        c.classList.remove("missing"); c.classList.add("filled");
+        if (!reduce) { c.classList.add("pop"); setTimeout(function () { c.classList.remove("pop"); }, 300); }
+        if (q === order.length - 1) {
+          btn.disabled = false; btn.textContent = "Reset"; done = true;
+          label.innerHTML = "<b>12 × 9</b> matrix · <b>30</b> imputed";
+        }
+      }, reduce ? 0 : 60 * q);
+    });
+  });
+
+  // Small matrices in the architecture diagram
+  var NS = "http://www.w3.org/2000/svg";
+  function mini(gid, x0, filled) {
+    var g = document.getElementById(gid), s = 18, gap = 3;
+    var miss = [[0,2],[1,0],[1,3],[2,1],[3,2],[4,0],[4,3],[2,3]];
+    for (var r = 0; r < 6; r++) for (var c = 0; c < 4; c++) {
+      var rect = document.createElementNS(NS, "rect");
+      rect.setAttribute("x", x0 + c * (s + gap)); rect.setAttribute("y", 64 + r * (s + gap));
+      rect.setAttribute("width", s); rect.setAttribute("height", s); rect.setAttribute("rx", 3);
+      var isMiss = miss.some(function (m) { return m[0] === r && m[1] === c; });
+      if (isMiss && !filled) rect.setAttribute("fill", "url(#hatch)");
+      else rect.setAttribute("fill", color(M[r][c]));
+      if (isMiss && filled) { rect.setAttribute("stroke-width", "2"); rect.style.stroke = "var(--text)"; }
+      g.appendChild(rect);
+    }
+  }
+  mini("inMatrix", 28, false);
+  mini("outMatrix", 870, true);
+
+  // Bin histogram in the decoder box
+  var h = document.getElementById("hist");
+  for (var b = 0; b < 22; b++) {
+    var z = (b - 11) / 4, height = 46 * Math.exp(-z * z / 2) + 2;
+    var bar = document.createElementNS(NS, "rect");
+    bar.setAttribute("x", 692 + b * 5); bar.setAttribute("y", 186 - height);
+    bar.setAttribute("width", 4); bar.setAttribute("height", height); bar.setAttribute("rx", 1);
+    bar.style.fill = "var(--accent)"; bar.style.opacity = b === 11 ? 1 : .55;
+    h.appendChild(bar);
+  }
+
+  // Token grid layout: 3 drawn CLS rows/cols stand for 12
+  (function () {
+    var svg = document.getElementById("gridSvg");
+    svg.setAttribute("viewBox", "0 0 350 330");
+    var s = 24, g = 3, x0 = 46, y0 = 40, K = 3, DR = 7, DC = 8;
+    function el(name, attrs) { var e = document.createElementNS(NS, name); for (var a in attrs) e.setAttribute(a, attrs[a]); svg.appendChild(e); return e; }
+    for (var r = 0; r < K + DR; r++) for (var c = 0; c < K + DC; c++) {
+      var x = x0 + c * (s + g), y = y0 + r * (s + g), fill;
+      if (r < K && c < K) fill = "var(--corner)";
+      else if (r < K) fill = "var(--clsc)";
+      else if (c < K) fill = "var(--clsr)";
+      else fill = (rand() < 0.3) ? "url(#hatch2)" : color(M[(r - K) % R][(c - K) % C]);
+      var rect = el("rect", { x: x, y: y, width: s, height: s, rx: 3 });
+      rect.style.fill = fill;
+    }
+    var defs = el("defs", {});
+    defs.innerHTML = '<pattern id="hatch2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill: var(--missing)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke: var(--hatch)" stroke-width="2"/></pattern>';
+    var w3 = K * (s + g) - g, wD = DC * (s + g) - g, hD = DR * (s + g) - g;
+    el("text", { x: x0 + w3 / 2, y: y0 - 10, "text-anchor": "middle" }).textContent = "12";
+    el("text", { x: x0 + K * (s + g) + wD / 2, y: y0 - 10, "text-anchor": "middle" }).textContent = "C data columns";
+    el("text", { x: x0 - 10, y: y0 + w3 / 2 + 4, "text-anchor": "end" }).textContent = "12";
+    var t = el("text", { x: 0, y: 0, "text-anchor": "middle", transform: "translate(" + (x0 - 14) + "," + (y0 + K * (s + g) + hD / 2) + ") rotate(-90)" });
+    t.textContent = "R data rows";
+  })();
+
+  // Axial attention explorer
+  (function () {
+    var AR = 7, AC = 10, sel = [3, 4], step = 1;
+    var box = document.getElementById("axGrid"), cap = document.getElementById("axCap"), list = [];
+    for (var r = 0; r < AR; r++) for (var c = 0; c < AC; c++) {
+      var d = document.createElement("div");
+      d.dataset.r = r; d.dataset.c = c; box.appendChild(d); list.push(d);
+    }
+    var caps = {
+      1: "Row attention: the selected cell attends to every cell in its row (and the row's 12 CLS tokens). Click any cell to move the selection.",
+      2: "Column attention: it then attends to every cell in its column (blue). Each of those already absorbed its own row in step 1 (orange), so their information arrives indirectly.",
+      3: "So after one block, information from every cell in the matrix can reach the selected cell."
+    };
+    function draw() {
+      list.forEach(function (d) {
+        var r = +d.dataset.r, c = +d.dataset.c, cls = "";
+        if (r === sel[0] && c === sel[1]) cls = "sel";
+        else if (step === 1 && r === sel[0]) cls = "hl";
+        else if (step === 2 && c === sel[1]) cls = "hl";
+        else if (step === 2 && r !== sel[0]) cls = "hl2";
+        else if (step === 3) cls = "hl";
+        d.className = cls;
+      });
+      cap.textContent = caps[step];
+    }
+    box.addEventListener("click", function (e) {
+      if (!e.target.dataset.r) return;
+      sel = [+e.target.dataset.r, +e.target.dataset.c]; draw();
+    });
+    var tabs2 = document.querySelectorAll("#axTabs .tab");
+    tabs2.forEach(function (t) {
+      t.addEventListener("click", function () {
+        tabs2.forEach(function (o) { o.setAttribute("aria-selected", "false"); });
+        t.setAttribute("aria-selected", "true"); step = +t.dataset.step; draw();
+      });
+    });
+    draw();
+  })();
+
+  // Decoder bin density (borders per unit interval, from assets/borders.pt)
+  (function () {
+    var counts = [9,13,20,31,43,70,106,143,168,201,235,262,285,298,301,302,299,299,304,290,263,229,196,162,141,102,70,48,32,20,13,9];
+    var svg = document.getElementById("binSvg"), x0 = 40, y0 = 14, W = 308, H = 170, bw = W / counts.length, max = 320;
+    function el(name, attrs) { var e = document.createElementNS(NS, name); for (var a in attrs) e.setAttribute(a, attrs[a]); svg.appendChild(e); return e; }
+    [0, 100, 200, 300].forEach(function (v) {
+      var y = y0 + H - v / max * H;
+      var l = el("line", { x1: x0, x2: x0 + W, y1: y, y2: y }); l.style.stroke = "var(--border)";
+      el("text", { x: x0 - 6, y: y + 4, "text-anchor": "end" }).textContent = v;
+    });
+    counts.forEach(function (v, i) {
+      var h = v / max * H;
+      var r = el("rect", { x: x0 + i * bw + 1, y: y0 + H - h, width: bw - 2, height: h, rx: 1.5 });
+      r.style.fill = "var(--accent)";
+      var tt = document.createElementNS(NS, "title"); tt.textContent = "[" + (i - 16) + ", " + (i - 15) + "): " + v + " borders"; r.appendChild(tt);
+    });
+    [-16, -8, 0, 8, 16].forEach(function (v) {
+      el("text", { x: x0 + (v + 16) * bw, y: y0 + H + 16, "text-anchor": "middle" }).textContent = v;
+    });
+    el("text", { x: x0 + W / 2, y: y0 + H + 32, "text-anchor": "middle" }).textContent = "standardized value (column standard deviations)";
+  })();
+
+  // Synthetic spectra (paper eq. for the spectral prior, Table 7 ranges)
+  (function () {
+    var svg = document.getElementById("specSvg"); if (!svg) return;
+    var x0 = 44, y0 = 10, W = 300, H = 180, KMAX = 100, LOGMIN = -6;
+    function U(a, b) { return a + (b - a) * Math.random(); }
+    function UI(a, b) { return Math.floor(U(a, b + 1)); }
+    function spectrum(fam) {
+      var k = fam === 0 ? UI(2, 16) : UI(2, KMAX);
+      var alpha = fam === 0 ? U(0.2, 2) : fam === 1 ? U(0, 0.5) : U(1, 2.5);
+      var om = U(0, 3), h = U(1, 30), p = U(1, 3), Hs = U(1, 20), tau = U(0.2, 1), lam = U(0, 1), q = U(1, 4);
+      var g = [];
+      for (var j = 1; j <= k; j++) {
+        var t = j - 1, w = (1 - Math.exp(-om)) * Math.exp(-t / Hs);
+        var head = w * Math.exp(-Math.pow(t / h, p)), tail = (1 - w) * tau * Math.pow(1 + t, -alpha);
+        var taper = k > 1 ? Math.exp(-lam * Math.pow(t / (k - 1), q)) : 1;
+        g.push((head + tail) * taper);
+      }
+      g.sort(function (a, b) { return b - a; });
+      return g.map(function (v) { return v / g[0]; });
+    }
+    function el(name, attrs, parent) { var e = document.createElementNS(NS, name); for (var a in attrs) e.setAttribute(a, attrs[a]); (parent || svg).appendChild(e); return e; }
+    function X(j) { return x0 + Math.log(j) / Math.log(KMAX + 1) * W; }
+    function Y(v) { var l = Math.max(Math.log10(v), LOGMIN); return y0 + (-l) / (-LOGMIN) * H; }
+    function draw() {
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      for (var e = 0; e >= LOGMIN; e -= 2) {
+        var y = Y(Math.pow(10, e));
+        el("line", { x1: x0, x2: x0 + W, y1: y, y2: y }).style.stroke = "var(--border)";
+        el("text", { x: x0 - 6, y: y + 4, "text-anchor": "end" }).textContent = e === 0 ? "1" : "1e" + e;
+      }
+      [1, 2, 5, 10, 20, 50, 100].forEach(function (j) { el("text", { x: X(j), y: y0 + H + 16, "text-anchor": "middle" }).textContent = j; });
+      el("text", { x: x0 + W / 2, y: y0 + H + 34, "text-anchor": "middle" }).textContent = "singular value index j (log scale)";
+      ["--f1", "--f2", "--f3"].forEach(function (c, fam) {
+        for (var d = 0; d < 2; d++) {
+          var s = spectrum(fam), pts = s.map(function (v, i) { return X(i + 1).toFixed(1) + "," + Y(v).toFixed(1); });
+          pts.push(X(s.length + 1).toFixed(1) + "," + Y(0).toFixed(1));
+          var pl = el("polyline", { points: pts.join(" "), fill: "none", "stroke-width": 2, "stroke-linejoin": "round" });
+          pl.style.stroke = "var(" + c + ")"; pl.style.opacity = d ? .65 : 1;
+        }
+      });
+    }
+    draw();
+    document.getElementById("resample").addEventListener("click", draw);
+  })();
+
+  // Illustrative missingness patterns
+  (function () {
+    var host = document.getElementById("masks"); if (!host) return;
+    var R2 = 10, C2 = 12;
+    var vals = []; for (var i = 0; i < R2; i++) { vals.push([]); for (var j = 0; j < C2; j++) vals[i].push(M[i % R][j % C]); }
+    var pats = [
+      ["MCAR", "each entry hidden independently", function (r, c) { return rand() < 0.4; }],
+      ["Censoring (MNAR)", "values above a quantile hidden", function (r, c) { return vals[r][c] > 3.45; }],
+      ["Cluster-level", "whole blocks go missing", function (r, c) { return (r >= 2 && r < 5 && c >= 3 && c < 8) || (r >= 6 && r < 9 && c >= 8); }],
+      ["Sparse-support rows", "a few rows keep very few entries", function (r, c) { return (r === 1 || r === 4 || r === 8) ? rand() < 0.85 : rand() < 0.15; }]
+    ];
+    pats.forEach(function (p) {
+      var card = document.createElement("div"); card.className = "mask-card";
+      var g = document.createElement("div"); g.className = "mg2";
+      for (var r = 0; r < R2; r++) for (var c = 0; c < C2; c++) { var cell = document.createElement("i"); if (p[2](r, c)) cell.className = "m"; g.appendChild(cell); }
+      card.appendChild(g);
+      var b = document.createElement("b"); b.textContent = p[0]; card.appendChild(b);
+      var sp = document.createElement("span"); sp.textContent = p[1]; card.appendChild(sp);
+      host.appendChild(card);
+    });
+  })();
+
+  var IMP = {"missbench":{"overall":[["TabImpute",1.585,1.405,1.817,false],["MatrixFormer",1.612,1.34,2.017,false],["MissForest",1.966,1.565,2.612,false],["K-NN",2.022,1.636,2.556,false],["HyperImpute",2.067,1.53,2.863,false],["MICE",2.215,1.521,3.248,true],["ICE",2.265,1.6,3.28,false],["SoftImpute",2.289,1.755,3.041,false],["MIWAE",2.373,1.956,2.959,false],["GAIN",3.065,2.078,4.689,false]],"MCAR":[["TabImpute",0.819,0.756,0.881,false],["MatrixFormer",0.861,0.786,0.937,false],["MissForest",1.018,0.793,1.338,false],["K-NN",0.943,0.842,1.07,false],["HyperImpute",0.969,0.818,1.167,false],["MICE",1.002,0.776,1.349,false],["ICE",1.215,0.883,1.744,false],["SoftImpute",1.007,0.907,1.129,false],["MIWAE",1.235,1.142,1.373,false],["GAIN",1.246,0.952,1.674,false]],"MAR":[["TabImpute",1.076,0.946,1.25,false],["MatrixFormer",1.105,0.934,1.375,false],["MissForest",1.197,1.024,1.444,false],["K-NN",1.075,0.996,1.153,false],["HyperImpute",1.117,0.951,1.367,false],["MICE",1.298,1.03,1.72,false],["ICE",1.135,0.982,1.347,false],["SoftImpute",1.417,1.18,1.753,false],["MIWAE",1.701,1.398,2.093,false],["GAIN",2.207,1.489,3.415,false]],"MNAR":[["TabImpute",2.184,1.782,2.613,false],["MatrixFormer",1.95,1.527,2.424,false],["MissForest",2.58,1.984,3.344,false],["K-NN",2.539,2.037,3.106,false],["HyperImpute",2.636,1.9,3.672,false],["MICE",2.543,1.933,3.291,false],["ICE",2.988,2.047,4.199,false],["SoftImpute",3.372,2.401,4.689,false],["MIWAE",3.608,2.752,4.631,false],["GAIN",2.965,2.186,4.042,false]]},"uci":{"overall":[["MatrixFormer",1.017,0.765,1.281,false],["ICE",1.172,0.852,1.498,false],["MissForest",1.197,0.916,1.494,false],["K-NN",1.202,0.922,1.515,false],["SoftImpute",1.266,0.955,1.588,false],["HyperImpute",1.301,0.953,1.647,true],["MICE",1.625,1.099,2.167,false],["GAIN",1.95,1.414,2.502,true],["MIWAE",2.168,1.743,2.639,true]],"MCAR":[["MatrixFormer",0.689,0.538,0.816,false],["ICE",0.722,0.554,0.866,false],["MissForest",0.702,0.577,0.808,false],["K-NN",0.748,0.611,0.873,false],["SoftImpute",0.694,0.541,0.82,false],["HyperImpute",0.71,0.547,0.845,true],["MICE",1.131,0.774,1.54,false],["GAIN",0.941,0.742,1.171,true],["MIWAE",3.445,2.284,4.708,true]],"MAR":[["MatrixFormer",0.826,0.674,0.951,false],["ICE",0.841,0.659,1.005,false],["MissForest",0.864,0.737,0.969,false],["K-NN",0.853,0.736,0.965,false],["SoftImpute",0.917,0.758,1.043,false],["HyperImpute",0.957,0.729,1.179,false],["MICE",1.248,0.91,1.616,false],["GAIN",1.715,1.274,2.225,false],["MIWAE",1.229,1.14,1.345,false]],"MNAR":[["MatrixFormer",1.536,1.018,2.151,false],["ICE",1.952,1.254,2.708,false],["MissForest",2.025,1.34,2.803,false],["K-NN",2.007,1.333,2.796,false],["SoftImpute",2.187,1.462,2.999,false],["HyperImpute",1.955,1.297,2.649,false],["MICE",2.494,1.461,3.618,false],["GAIN",2.661,1.667,3.761,false],["MIWAE",2.56,1.871,3.348,false]]}};
+  var LLM = {"mteb":{"k":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"mf":[0.5726,0.688,0.7304,0.7462,0.7605,0.7859,0.8032,0.8143,0.8156,0.8198,0.8185,0.8216,0.8239,0.8225,0.8238],"gauss":[0.555,0.6757,0.7203,0.7317,0.7498,0.778,0.7974,0.8048,0.8062,0.8125,0.8125,0.8179,0.8191,0.8215,0.8259]},"mmlu":{"k":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"mf":[0.8413,0.8764,0.8953,0.8954,0.8962,0.8945,0.8939,0.8928,0.8929,0.8977,0.8995,0.9034,0.9107,0.9134,0.9156],"gauss":[0.8327,0.8809,0.9022,0.9047,0.9064,0.9066,0.9074,0.9077,0.9089,0.9118,0.9135,0.9169,0.9224,0.9247,0.9266]},"merged":{"k":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"mf":[-0.078,0.1615,0.2639,0.4091,0.4391,0.4586,0.4953,0.5121,0.5165,0.5456,0.5762,0.6006,0.5939,0.6285,0.6385],"gauss":[0.0856,0.2055,0.2992,0.3638,0.3899,0.4154,0.2561,0.2693,0.2729,0.2899,0.3111,0.3262,0.3209,0.3593,0.3625]},"benchpress":{"k":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"mf":[-0.012,0.1492,0.1674,0.231,0.2336,0.2602,0.2862,0.2854,0.2851,0.2975,0.3246,0.3888,0.4178,0.4293,0.4622],"gauss":[-0.1095,-0.072,-0.2198,-0.2489,-0.2386,-0.2498,-0.194,-0.2418,-0.2296,-0.1938,-0.1995,-0.0947,-0.0588,-0.0704,-0.0253]}};
+  var RT = [{"rows":16,"legacy":0.0421237989794462,"mf":0.0197654869407415,"speedup":2.1},{"rows":32,"legacy":0.0691015131305903,"mf":0.0197460029739886,"speedup":3.5},{"rows":64,"legacy":0.1294001138303429,"mf":0.0181074209976941,"speedup":7.1},{"rows":128,"legacy":0.2366087569389492,"mf":0.0192534530069679,"speedup":12.3},{"rows":256,"legacy":0.5148160869721323,"mf":0.0197554540354758,"speedup":26.1},{"rows":512,"legacy":1.2686091370414945,"mf":0.0244588200002908,"speedup":51.9},{"rows":1024,"legacy":4.167187005048618,"mf":0.038937872974202,"speedup":107.0}];
+
+  // ===== Results charts =====
+  (function () {
+    var REC = {
+      methods: ["MatrixFormer", "SVD", "PMF", "UserKNN", "ItemKNN", "BPR"],
+      ml: { RMSE: [0.8926, .8998, .9138, .9382, .9944, 2.2267], MAE: [0.7330, .7430, .7534, .7681, .8242, 2.0143] },
+      nf: { RMSE: [0.8666, .8621, .8835, .9296, .9502, 1.6980], MAE: [0.7364, .7358, .7594, .7920, .8160, 1.5121] }
+    };
+    var LLM_NAMES = { mteb: "MTEB", mmlu: "MMLU", merged: "Merged", benchpress: "BenchPress" };
+
+    var tip = document.getElementById("vizTip");
+    function showTip(e, html) {
+      tip.innerHTML = html; tip.hidden = false;
+      var w = tip.offsetWidth, h = tip.offsetHeight, x = e.clientX + 14, y = e.clientY + 14;
+      if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+      if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+      tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px";
+    }
+    function hideTip() { tip.hidden = true; }
+    function S(tag, attrs, parent) {
+      var e = document.createElementNS(NS, tag);
+      for (var a in attrs) e.setAttribute(a, attrs[a]);
+      if (parent) parent.appendChild(e); return e;
+    }
+    function svgIn(el, W, H) { el.innerHTML = ""; return S("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img" }, el); }
+    function niceTicks(max, n) {
+      var raw = max / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag;
+      var step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * mag, t = [];
+      for (var v = 0; v <= max + 1e-9; v += step) t.push(+v.toFixed(6));
+      return t;
+    }
+    function fmt(v, d) { return v.toFixed(d); }
+    function hlOf(name) { return name === "MatrixFormer" ? 1 : 0; }
+    function hlFill(h) { return h === 1 ? "var(--mf)" : h === 2 ? "var(--mf2)" : "var(--base)"; }
+    function barPath(x0, x1, y, h) {
+      var r = Math.min(4, Math.max(0, x1 - x0), h / 2);
+      return "M" + x0 + "," + y + "H" + (x1 - r) + "Q" + x1 + "," + y + " " + x1 + "," + (y + r) + "V" + (y + h - r) + "Q" + x1 + "," + (y + h) + " " + (x1 - r) + "," + (y + h) + "H" + x0 + "Z";
+    }
+    function table(el, head, rows) {
+      var h = '<div class="tw"><table><tr>' + head.map(function (c) { return "<th>" + c + "</th>"; }).join("") + "</tr>";
+      rows.forEach(function (r) { h += "<tr>" + r.map(function (c, i) { return "<td" + (i ? ' class="num"' : "") + ">" + c + "</td>"; }).join("") + "</tr>"; });
+      el.innerHTML = h + "</table></div>";
+    }
+
+    // Horizontal bars, optional 95% interval whiskers
+    function hbars(el, rows, o) {
+      var W = el.clientWidth || 600, rowH = 26, bh = 14, top = 4, axisH = 24;
+      var labelW = Math.min(o.labelW || 150, W * 0.38), right = 44;
+      var H = top + rows.length * rowH + axisH, svg = svgIn(el, W, H);
+      var max = o.max || Math.max.apply(null, rows.map(function (r) { return r.hi != null ? r.hi : r.v; })) * 1.04;
+      var ticks = niceTicks(max, W < 480 ? 3 : 5); max = Math.max(max, ticks[ticks.length - 1]);
+      var X = function (v) { return labelW + v / max * (W - labelW - right); };
+      ticks.forEach(function (t) {
+        S("line", { x1: X(t), x2: X(t), y1: top, y2: H - axisH + 2, style: "stroke:var(--border)" }, svg);
+        S("text", { x: X(t), y: H - 6, "text-anchor": "middle" }, svg).textContent = t;
+      });
+      rows.forEach(function (r, i) {
+        var y = top + i * rowH, cy = y + rowH / 2, g = S("g", {}, svg);
+        var bg = S("rect", { x: 0, y: y, width: W, height: rowH, rx: 4, style: "fill:transparent" }, g);
+        S("path", { d: barPath(X(0), X(r.v), cy - bh / 2, bh), style: "fill:" + hlFill(r.hl) }, g);
+        if (r.lo != null) {
+          var ws = "stroke:var(--text);stroke-width:1.25;opacity:.55";
+          S("line", { x1: X(r.lo), x2: X(r.hi), y1: cy, y2: cy, style: ws }, g);
+          S("line", { x1: X(r.lo), x2: X(r.lo), y1: cy - 4, y2: cy + 4, style: ws }, g);
+          S("line", { x1: X(r.hi), x2: X(r.hi), y1: cy - 4, y2: cy + 4, style: ws }, g);
+        }
+        var lab = S("text", { x: labelW - 10, y: cy + 4, "text-anchor": "end", "class": "lbl" + (r.hl ? " hl" : "") }, g);
+        lab.textContent = r.label + (r.dag ? " †" : "");
+        var vx = X(r.hi != null ? Math.max(r.hi, r.v) : r.v) + 6;
+        S("text", { x: vx, y: cy + 4, "class": "val" + (r.hl ? " hl" : "") }, g).textContent = fmt(r.v, o.dec);
+        g.addEventListener("mousemove", function (e) {
+          bg.style.fill = "var(--hl-row)";
+          showTip(e, "<b>" + r.label + "</b>" + (r.dag ? " †" : "") + "<br>" + (o.metric || "Score") + ": <b>" + fmt(r.v, o.dec) + "</b>" +
+            (r.lo != null ? "<br>95% interval: " + fmt(r.lo, o.dec) + "–" + fmt(r.hi, o.dec) : "") + (r.dag ? "<br>Incomplete coverage" : ""));
+        });
+        g.addEventListener("mouseleave", function () { bg.style.fill = "transparent"; hideTip(); });
+      });
+    }
+
+    // Dot plot on a zoomed axis, off-scale values pinned to the right edge
+    function dots(el, rows, o) {
+      var W = el.clientWidth || 400, rowH = 26, top = 4, axisH = 24, labelW = Math.min(110, W * 0.32), right = 54;
+      var H = top + rows.length * rowH + axisH, svg = svgIn(el, W, H);
+      var X = function (v) { return labelW + (v - o.min) / (o.max - o.min) * (W - labelW - right); };
+      o.ticks.forEach(function (t) {
+        S("line", { x1: X(t), x2: X(t), y1: top, y2: H - axisH + 2, style: "stroke:var(--border)" }, svg);
+        S("text", { x: X(t), y: H - 6, "text-anchor": "middle" }, svg).textContent = t.toFixed(2);
+      });
+      rows.forEach(function (r, i) {
+        var y = top + i * rowH, cy = y + rowH / 2, g = S("g", {}, svg), off = r.v > o.max;
+        var bg = S("rect", { x: 0, y: y, width: W, height: rowH, rx: 4, style: "fill:transparent" }, g);
+        S("line", { x1: labelW, x2: W - right + 8, y1: cy, y2: cy, style: "stroke:var(--border)" }, g);
+        S("text", { x: labelW - 10, y: cy + 4, "text-anchor": "end", "class": "lbl" + (r.hl ? " hl" : "") }, g).textContent = r.label;
+        if (off) {
+          var ex = W - right + 8;
+          S("path", { d: "M" + (ex - 9) + "," + (cy - 5) + "L" + ex + "," + cy + "L" + (ex - 9) + "," + (cy + 5) + "Z", style: "fill:var(--base)" }, g);
+          S("text", { x: ex + 6, y: cy + 4, "class": "val" }, g).textContent = r.v.toFixed(2);
+        } else {
+          S("circle", { cx: X(r.v), cy: cy, r: 6, style: "fill:" + hlFill(r.hl) + ";stroke:var(--surface);stroke-width:2" }, g);
+          if (r.hl || o.labelAll) S("text", { x: X(r.v) + 10, y: cy + 4, "class": "val" + (r.hl ? " hl" : "") }, g).textContent = r.v.toFixed(4);
+        }
+        g.addEventListener("mousemove", function (e) { bg.style.fill = "var(--hl-row)"; showTip(e, "<b>" + r.label + "</b><br>" + o.metric + ": <b>" + r.v.toFixed(4) + "</b>" + (off ? "<br>Off the zoomed scale" : "")); });
+        g.addEventListener("mouseleave", function () { bg.style.fill = "transparent"; hideTip(); });
+      });
+    }
+
+    // Line chart with crosshair; series share x values
+    function lines(el, o) {
+      var W = el.clientWidth || 400, H = o.height || 200, m = { t: 12, r: o.endLabels ? 74 : 14, b: 30, l: 44 };
+      var svg = svgIn(el, W, H), pw = W - m.l - m.r, ph = H - m.t - m.b;
+      var xs = o.x, lx = o.logX, ly = o.logY;
+      var tx = function (v) { return lx ? Math.log10(v) : v; }, ty = function (v) { return ly ? Math.log10(v) : v; };
+      var x0 = tx(xs[0]), x1 = tx(xs[xs.length - 1]);
+      var X = function (v) { return m.l + (tx(v) - x0) / (x1 - x0) * pw; };
+      var Y = function (v) { return m.t + (1 - (ty(v) - ty(o.yMin)) / (ty(o.yMax) - ty(o.yMin))) * ph; };
+      o.yTicks.forEach(function (t) {
+        S("line", { x1: m.l, x2: m.l + pw, y1: Y(t), y2: Y(t), style: "stroke:var(--border)" + (t === 0 && !ly ? ";stroke:var(--muted);opacity:.5" : "") }, svg);
+        S("text", { x: m.l - 6, y: Y(t) + 4, "text-anchor": "end" }, svg).textContent = o.fmtY(t);
+      });
+      o.xTicks.forEach(function (t) { S("text", { x: X(t), y: H - m.b + 16, "text-anchor": "middle" }, svg).textContent = o.fmtX ? o.fmtX(t) : t; });
+      if (o.xLabel) S("text", { x: m.l + pw / 2, y: H - 2, "text-anchor": "middle" }, svg).textContent = o.xLabel;
+      o.series.forEach(function (s) {
+        var d = s.y.map(function (v, i) { return (i ? "L" : "M") + X(xs[i]).toFixed(1) + "," + Y(v).toFixed(1); }).join("");
+        S("path", { d: d, style: "fill:none;stroke:" + s.color + ";stroke-width:2;stroke-linejoin:round;stroke-linecap:round" + (s.dash ? ";stroke-dasharray:5 4" : "") }, svg);
+        var li = s.y.length - 1;
+        S("circle", { cx: X(xs[li]), cy: Y(s.y[li]), r: 4, style: "fill:" + s.color + ";stroke:var(--surface);stroke-width:2" }, svg);
+        if (o.endLabels) S("text", { x: X(xs[li]) + 8, y: Y(s.y[li]) + 4, "class": "val" }, svg).textContent = o.fmtEnd(s.y[li]);
+      });
+      var cross = S("line", { y1: m.t, y2: m.t + ph, style: "stroke:var(--muted);stroke-width:1;opacity:0" }, svg);
+      var mk = o.series.map(function (s) { return S("circle", { r: 4.5, style: "fill:" + s.color + ";stroke:var(--surface);stroke-width:2;opacity:0" }, svg); });
+      var hit = S("rect", { x: m.l - 8, y: 0, width: pw + 16, height: H, style: "fill:transparent" }, svg);
+      hit.addEventListener("mousemove", function (e) {
+        var b = svg.getBoundingClientRect(), px = (e.clientX - b.left) * (W / b.width), best = 0;
+        xs.forEach(function (v, i) { if (Math.abs(X(v) - px) < Math.abs(X(xs[best]) - px)) best = i; });
+        var cx = X(xs[best]); cross.setAttribute("x1", cx); cross.setAttribute("x2", cx); cross.style.opacity = .5;
+        mk.forEach(function (c, j) { c.setAttribute("cx", cx); c.setAttribute("cy", Y(o.series[j].y[best])); c.style.opacity = 1; });
+        showTip(e, o.tip(best));
+      });
+      hit.addEventListener("mouseleave", function () { cross.style.opacity = 0; mk.forEach(function (c) { c.style.opacity = 0; }); hideTip(); });
+    }
+    function tipRows(title, items) {
+      return "<b>" + title + "</b>" + items.map(function (it) { return '<div class="row"><i style="background:' + it[0] + '"></i>' + it[1] + '<span class="num">' + it[2] + "</span></div>"; }).join("");
+    }
+
+    // ---- state + renderers ----
+    var st = { suite: "missbench", pat: "overall", metric: "rmse", rec: "ml" };
+    var PAT_NAMES = { overall: "All mechanisms", MCAR: "MCAR", MAR: "MAR", MNAR: "MNAR" };
+    function renderImp() {
+      var rows = IMP[st.suite][st.pat].map(function (r) { return { label: r[0], v: r[1], lo: r[2], hi: r[3], dag: r[4], hl: hlOf(r[0]) }; });
+      document.getElementById("impTitle").textContent = (st.suite === "uci" ? "UCI" : "MissBench") + " · " + PAT_NAMES[st.pat] + " · NRMSE";
+      hbars(document.getElementById("impChart"), rows, { dec: 3, metric: "NRMSE" });
+      table(document.getElementById("impTable"), ["Method", "NRMSE", "95% low", "95% high"],
+        rows.map(function (r) { return [r.label + (r.dag ? " †" : ""), r.v.toFixed(3), r.lo.toFixed(3), r.hi.toFixed(3)]; }));
+    }
+    function renderRec() {
+      var host = document.getElementById("recChart"); host.innerHTML = "";
+      var d = REC[st.rec], ax = { RMSE: [0.84, 1.0, [0.85, 0.9, 0.95, 1.0]], MAE: [0.70, 0.86, [0.70, 0.75, 0.80, 0.85]] };
+      ["RMSE", "MAE"].forEach(function (metric) {
+        var wrap = document.createElement("div"), t = document.createElement("div"), c = document.createElement("div");
+        t.className = "panel-title"; t.textContent = metric; wrap.appendChild(t); wrap.appendChild(c); host.appendChild(wrap);
+        var rows = REC.methods.map(function (mth, i) { return { label: mth, v: d[metric][i], hl: hlOf(mth) }; });
+        dots(c, rows, { min: ax[metric][0], max: ax[metric][1], ticks: ax[metric][2], metric: metric });
+      });
+      table(document.getElementById("recTable"), ["Method", "RMSE", "MAE"], REC.methods.map(function (mth, i) { return [mth, d.RMSE[i].toFixed(4), d.MAE[i].toFixed(4)]; }));
+    }
+    function renderLLM() {
+      var host = document.getElementById("llmChart"); host.innerHTML = ""; var trows = [];
+      Object.keys(LLM_NAMES).forEach(function (key) {
+        var d = LLM[key], wrap = document.createElement("div"), t = document.createElement("div"), c = document.createElement("div");
+        t.className = "panel-title"; t.textContent = LLM_NAMES[key]; wrap.appendChild(t); wrap.appendChild(c); host.appendChild(wrap);
+        var all = d.mf.concat(d.gauss), lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+        var step = (hi - lo) > 0.6 ? 0.2 : (hi - lo) > 0.25 ? 0.1 : 0.05;
+        var yMin = Math.floor(lo / step) * step, yMax = Math.ceil(hi / step) * step, yt = [];
+        for (var v = yMin; v <= yMax + 1e-9; v += step) yt.push(+v.toFixed(2));
+        lines(c, {
+          x: d.k, xTicks: [1, 5, 10, 15], xLabel: "tasks revealed, k", yMin: yMin, yMax: yMax, yTicks: yt, height: 190,
+          fmtY: function (v) { return Math.abs(v) < 1e-9 ? "0" : v.toFixed(step < 0.1 ? 2 : 1); },
+          series: [{ color: "var(--alt)", y: d.gauss }, { color: "var(--mf)", y: d.mf }],
+          tip: function (i) { return tipRows(LLM_NAMES[key] + " · k = " + d.k[i], [["var(--mf)", "MatrixFormer", d.mf[i].toFixed(4)], ["var(--alt)", "Gaussian", d.gauss[i].toFixed(4)]]); }
+        });
+        [4, 9, 14].forEach(function (i) { trows.push([LLM_NAMES[key], d.k[i], d.mf[i].toFixed(4), d.gauss[i].toFixed(4)]); });
+      });
+      table(document.getElementById("llmTable"), ["Dataset", "k", "MatrixFormer R²", "Gaussian R²"], trows);
+    }
+    function renderRT() {
+      var xs = RT.map(function (r) { return r.rows; });
+      lines(document.getElementById("rtChart"), {
+        x: xs, logX: true, logY: true, xTicks: xs, yMin: 0.01, yMax: 10, yTicks: [0.01, 0.1, 1, 10], height: 280, endLabels: true,
+        xLabel: "rows (10 columns)", fmtY: function (v) { return v >= 1 ? v + " s" : v + " s"; },
+        fmtEnd: function (v) { return v >= 1 ? v.toFixed(2) + " s" : v.toFixed(3) + " s"; },
+        series: [{ color: "var(--mf)", y: RT.map(function (r) { return r.mf; }) }, { color: "var(--alt)", y: RT.map(function (r) { return r.legacy; }) }],
+        tip: function (i) { var r = RT[i]; return tipRows(r.rows + " rows × 10 columns", [["var(--mf)", "MatrixFormer", r.mf.toFixed(4) + " s"], ["var(--alt)", "TabImpute", r.legacy.toFixed(3) + " s"]]) + "<div>Speedup: <b>" + r.speedup + "×</b></div>"; }
+      });
+      table(document.getElementById("rtTable"), ["Rows", "TabImpute (s)", "MatrixFormer (s)", "Speedup"],
+        RT.map(function (r) { return [r.rows, r.legacy.toFixed(4), r.mf.toFixed(4), r.speedup + "×"]; }));
+    }
+    function bindTabs(id, key, fn) {
+      var ts = document.querySelectorAll("#" + id + " .tab");
+      ts.forEach(function (t) {
+        t.addEventListener("click", function () {
+          ts.forEach(function (o) { o.setAttribute("aria-selected", "false"); });
+          t.setAttribute("aria-selected", "true"); st[key] = t.dataset.key; fn();
+        });
+      });
+    }
+    bindTabs("impSuite", "suite", renderImp); bindTabs("impPat", "pat", renderImp);
+    bindTabs("recData", "rec", renderRec);
+    function renderAll() { renderImp(); renderRec(); renderLLM(); renderRT(); }
+    renderAll();
+    var lastW = innerWidth, rt;
+    addEventListener("resize", function () { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(renderAll, 150); });
+  })();
+
+  // Tabs
+  var tabs = document.querySelectorAll(".tab[data-panel]");
+  tabs.forEach(function (t) {
+    t.addEventListener("click", function () {
+      tabs.forEach(function (o) { o.setAttribute("aria-selected", "false"); document.getElementById(o.dataset.panel).hidden = true; });
+      t.setAttribute("aria-selected", "true"); document.getElementById(t.dataset.panel).hidden = false;
+    });
+  });
+
+  // Copy buttons
+  document.querySelectorAll(".copy").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var text = b.closest(".code").querySelector("pre").innerText;
+      navigator.clipboard.writeText(text).then(function () {
+        b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1400);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
